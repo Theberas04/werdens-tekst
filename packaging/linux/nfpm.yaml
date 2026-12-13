@@ -13,7 +13,7 @@ release: 1
 section: graphics
 priority: optional
 maintainer: ${WERDENSTEKST_MAINTAINER}
-vendor: Learning Machines LLC
+vendor: Werdens Media
 homepage: https://github.com/Theberas04/werdens-tekst
 license: MIT OR Apache-2.0
 description: |-

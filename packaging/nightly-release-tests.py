@@ -139,7 +139,7 @@ SIGNER_SECRETS = {
 # Each platform's one trust field in policy v3, and the public stable identity it must name.
 NIGHTLY_TRUST = {
     "windows-x86_64": ("publisher_subject",
-                       "CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US"),
+                       "CN=Werdens Media, O=Werdens Media, C=NL"),
     "linux-x86_64": ("fingerprint", "2B76741B414AAD6CD33E631213A005C0B9D7C3ED"),
     "macos-aarch64": ("apple_team_id", "DJ6XS33FX8"),
 }

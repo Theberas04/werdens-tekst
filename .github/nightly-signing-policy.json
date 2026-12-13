@@ -90,7 +90,7 @@
     "windows-x86_64": {
       "unsigned_artifact_name": "nightly-unsigned-windows-x86_64",
       "trust": {
-        "publisher_subject": "CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US"
+        "publisher_subject": "CN=Werdens Media, O=Werdens Media, C=NL"
       }
     },
     "linux-x86_64": {

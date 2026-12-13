@@ -50,7 +50,7 @@ fn main() {
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "Werdens Tekst Nightly" } else { "Werdens Tekst" })
         .set("FileDescription", if nightly { "Werdens Tekst Nightly word processor" } else { "Werdens Tekst word processor" })
-        .set("CompanyName", "Learning Machines LLC")
+        .set("CompanyName", "Werdens Media")
         .set("LegalCopyright", "Copyright (c) the Werdens Tekst authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "werdenstekst.exe")
         .set("InternalName", "werdenstekst");

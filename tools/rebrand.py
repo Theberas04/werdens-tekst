@@ -97,6 +97,16 @@ RENAME = [
     ("ai.storyteller.", "nl.werdensmedia."),
     ("storyteller.ai", "werdens.nl"),
     ("storyteller", "werdensmedia"),
+    # Upstream's company name and its signing identity (a different brand from
+    # ArtCraft, so the rules above missed it). The full X.509 subject first.
+    ("CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US",
+     "CN=Werdens Media, O=Werdens Media, C=NL"),
+    ("L=Atlanta, S=Georgia, C=US", "C=NL"),
+    ("Learning Machines LLC", "Werdens Media"),
+    ("Learning Machines Inc", "Werdens Media"),
+    ("Learning Machines", "Werdens Media"),
+    ("LearningMachinesInc", "WerdensMedia"),
+    ("learningmachines", "werdensmedia"),
     ("storytold", "Theberas04"),
 ]
 
