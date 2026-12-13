@@ -1,6 +1,6 @@
 use super::{run, s};
 use serde_json::json;
-use wordcraft_doc::{Document, Pos, StoryRef};
+use werdenstekst_doc::{Document, Pos, StoryRef};
 
 fn offsets(s: &mut crate::Session) -> Vec<(usize, usize)> {
     s.find_results().iter().map(|(a, b)| (a.off, b.off)).collect()
@@ -29,7 +29,7 @@ fn result_refresh_keeps_options_caret_and_history_through_undo_and_redo() {
 #[test]
 fn result_refresh_uses_the_original_story_and_selection_bounds() {
     let mut s = crate::Session::new(Document::from_text("cat cat cat"));
-    let part = s.doc.add_part(wordcraft_doc::PartKind::Header, Document::from_text("cat").body);
+    let part = s.doc.add_part(werdenstekst_doc::PartKind::Header, Document::from_text("cat").body);
     run(&mut s, "select.range", json!({"anchor": Pos::body(0, 4), "focus": Pos::body(0, 7)}));
     run(&mut s, "edit.advancedFind", json!({"text": "cat", "in": "selection"}));
     run(&mut s, "caret.docEnd", json!({}));
@@ -53,7 +53,7 @@ fn result_refresh_keeps_regex_wildcards_and_each_documents_search() {
     run(&mut s, "text.newParagraph", json!({}));
     let results = s.find_results();
     assert_eq!(results.len(), 2);
-    assert!(results.iter().all(|(a, _)| a.path == wordcraft_doc::Path::top(1)));
+    assert!(results.iter().all(|(a, _)| a.path == werdenstekst_doc::Path::top(1)));
     let second = s.add_document(Document::from_text("cat cot cut"));
     run(&mut s, "edit.find", json!({"text": "c?t", "wildcards": true}));
     run(&mut s, "caret.docEnd", json!({}));

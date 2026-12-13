@@ -18,8 +18,8 @@ use craft::ui::text::NumberField;
 use egui::Ui;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use wordcraft_doc::Rgb;
-use wordcraft_doc::props::{CharProps, TextColor, Underline, VertAlign};
+use werdenstekst_doc::Rgb;
+use werdenstekst_doc::props::{CharProps, TextColor, Underline, VertAlign};
 
 use super::dialogs_bullet::DefineBulletForm;
 use super::host::{Asks, ChildAnswer, Filed, WordForm, open_form};
@@ -253,7 +253,7 @@ impl FontForm {
 
     /// Recomputes the missing-font notes when either font box or the font database changes.
     fn sync_notes(&mut self, app: &mut WordApp) {
-        let font_gen = wordcraft_fonts::FontDb::global().generation();
+        let font_gen = werdenstekst_fonts::FontDb::global().generation();
         if self.notes_for.as_ref().is_some_and(|(f, ea, g)| f == &self.font && ea == &self.font_ea && *g == font_gen) {
             return;
         }
@@ -637,7 +637,7 @@ mod tests {
 
     #[test]
     fn sync_notes_preserves_initial_localized_name_mapping_when_font_db_changes() {
-        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+        let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
         let _ = app.run("select.all", json!({}));
         let _ = app.run("format.set", json!({"props": {"font": "SimSun", "fontCs": "SimSun"}}));
 
@@ -646,7 +646,7 @@ mod tests {
         form.font = "宋体".into();
         form.names.push(("宋体".into(), "SimSun".into()));
         form.start.insert("font".into(), json!("SimSun"));
-        form.notes_for = Some(("宋体".into(), form.font_ea.clone(), wordcraft_fonts::FontDb::global().generation().wrapping_sub(1)));
+        form.notes_for = Some(("宋体".into(), form.font_ea.clone(), werdenstekst_fonts::FontDb::global().generation().wrapping_sub(1)));
 
         form.sync_notes(&mut app);
 
@@ -657,7 +657,7 @@ mod tests {
         // stored name must be removed on font-db refresh.
         let installed = app.previews.families().into_iter().find(|f| app.previews.font_stored(f) == *f).expect("at least one identity-mapped family");
         form.names.push((installed.clone(), "StaleStoredName".into()));
-        form.notes_for = Some((form.font.clone(), form.font_ea.clone(), wordcraft_fonts::FontDb::global().generation().wrapping_sub(1)));
+        form.notes_for = Some((form.font.clone(), form.font_ea.clone(), werdenstekst_fonts::FontDb::global().generation().wrapping_sub(1)));
         form.sync_notes(&mut app);
         assert_eq!(form.stored(&installed), installed, "stale mapping for an installed identity family must be removed");
         assert_eq!(form.stored("宋体"), "SimSun", "uninstalled localized mapping must still be retained");
@@ -665,7 +665,7 @@ mod tests {
 
     #[test]
     fn sync_notes_and_props_use_box_stored_for_unedited_localized_font() {
-        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+        let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
         let installed = app
             .previews
             .families()
@@ -677,7 +677,7 @@ mod tests {
 
         let mut form = FontForm::read(&mut app);
         form.open_on_localized(&installed, missing_stored);
-        form.notes_for = Some((form.font.clone(), form.font_ea.clone(), wordcraft_fonts::FontDb::global().generation().wrapping_sub(1)));
+        form.notes_for = Some((form.font.clone(), form.font_ea.clone(), werdenstekst_fonts::FontDb::global().generation().wrapping_sub(1)));
 
         form.sync_notes(&mut app);
 
@@ -687,7 +687,7 @@ mod tests {
 
     #[test]
     fn bullet_font_request_does_not_announce_missing_note_on_open() {
-        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+        let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
         const MISSING: &str = "MissingBulletFontXyz";
         assert!(app.font_dialog_warning(MISSING).is_some(), "missing bullet font must produce a warning");
 

@@ -1,9 +1,9 @@
 [package]
-name = "wordcraft-ui-egui"
+name = "werdenstekst-ui-egui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "WordCraft egui front end (Word-style ribbon UI); swappable: nothing below depends on it"
+description = "Werdens Tekst egui front end (Word-style ribbon UI); swappable: nothing below depends on it"
 
 [lints]
 workspace = true
@@ -18,13 +18,13 @@ craft = { workspace = true, features = [
 ] }
 craft-html = { workspace = true }
 craft-fonts-build = { git = "https://github.com/storytold/craft-libs", rev = "823197fcff9ec689f6e09abca9d6976f64f06f84" }
-wordcraft-geom = { workspace = true, features = ["image"] }
-wordcraft-doc = { workspace = true }
-wordcraft-fonts = { workspace = true }
-wordcraft-layout = { workspace = true }
-wordcraft-render = { workspace = true }
-wordcraft-engine = { workspace = true }
-wordcraft-zotero = { workspace = true }
+werdenstekst-geom = { workspace = true, features = ["image"] }
+werdenstekst-doc = { workspace = true }
+werdenstekst-fonts = { workspace = true }
+werdenstekst-layout = { workspace = true }
+werdenstekst-render = { workspace = true }
+werdenstekst-engine = { workspace = true }
+werdenstekst-zotero = { workspace = true }
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
 egui_extras = { workspace = true }
 serde = { workspace = true }
@@ -62,7 +62,7 @@ js-sys = "0.3"
 cfb = { workspace = true }
 # Producer tests simulate a globally exhausted IME revision allocator through the engine's
 # explicit test-support feature; production builds of this crate never enable it.
-wordcraft-engine = { workspace = true, features = ["test-support"] }
+werdenstekst-engine = { workspace = true, features = ["test-support"] }
 # kittest's own dev-dependencies do not propagate their font features. Declare the fonts the
 # interface tests lay out explicitly: default faces plus monochrome emoji fallbacks.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }

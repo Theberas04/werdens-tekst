@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 use serde_json::json;
-use wordcraft_doc::edit::Fragment;
-use wordcraft_doc::{Block, Cell, Document, InlineObject, Paragraph, Path, Pos, StoryRef, Table, para_block};
+use werdenstekst_doc::edit::Fragment;
+use werdenstekst_doc::{Block, Cell, Document, InlineObject, Paragraph, Path, Pos, StoryRef, Table, para_block};
 
 use crate::cmd::table::cell_text;
 use crate::{Selection, Session};
@@ -92,7 +92,7 @@ fn a_copied_table_over_selected_cells_overwrites_from_the_top_left() {
         assert_eq!(grid(t0(&s)), grid(&table("d", 3, 3)));
         s.run("edit.redo", &json!({})).unwrap();
         assert_eq!(grid(t0(&s)), expected);
-        let reopened = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+        let reopened = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
         assert_eq!(grid(reopened.body[0].as_table().unwrap()), expected);
     }
 }
@@ -244,7 +244,7 @@ fn paste_as_nested_table_nests_the_table_in_the_cell() {
 
 #[test]
 fn pasting_a_wrapped_table_keeps_its_source_controls() {
-    use wordcraft_doc::{ContentControl, ControlKind};
+    use werdenstekst_doc::{ContentControl, ControlKind};
 
     for on_row in [false, true] {
         // A same-width copy can insert rows at column zero or overwrite cells further right.
@@ -376,7 +376,7 @@ fn hostile_shapes_never_panic() {
     }
     // More rows than a table may have nest instead.
     let mut huge = table("s", 1, 2);
-    huge.rows = (0..wordcraft_doc::table::MAX_ROWS).map(|_| huge.rows[0].clone()).collect();
+    huge.rows = (0..werdenstekst_doc::table::MAX_ROWS).map(|_| huge.rows[0].clone()).collect();
     let mut s = dest(1, 1);
     copy(&mut s, huge);
     let _ = s.run("edit.paste", &json!({}));
@@ -455,7 +455,7 @@ fn a_paste_into_a_cell_of_a_table_inside_a_cell_works_on_that_table() {
 /// paste nests instead (#6739 review).
 #[test]
 fn a_locked_control_in_a_nested_table_of_an_overwritten_cell_is_kept() {
-    use wordcraft_doc::{ContentControl, ControlKind, ControlLock};
+    use werdenstekst_doc::{ContentControl, ControlKind, ControlLock};
     let mut s = dest(0, 0);
     let mut inner = table("n", 1, 1);
     let mut ctl = ContentControl::new(ControlKind::RichText);
@@ -509,8 +509,8 @@ fn paste_from_before_a_block_control_replaces_its_placeholder() {
 /// paste nests instead (#6739 review).
 #[test]
 fn a_locked_control_in_a_text_box_of_an_overwritten_cell_is_kept() {
-    use wordcraft_doc::para::ShapeKind;
-    use wordcraft_doc::{ContentControl, ControlKind, ControlLock, InlineObject, PartKind};
+    use werdenstekst_doc::para::ShapeKind;
+    use werdenstekst_doc::{ContentControl, ControlKind, ControlLock, InlineObject, PartKind};
     let mut s = dest(0, 0);
     let mut ctl = ContentControl::new(ControlKind::RichText);
     ctl.lock = ControlLock::SdtContentLocked;
@@ -550,7 +550,7 @@ fn a_locked_control_in_a_text_box_of_an_overwritten_cell_is_kept() {
 /// instead (#6739 review).
 #[test]
 fn a_row_level_control_on_an_overwritten_row_declines_the_overwrite() {
-    use wordcraft_doc::{ContentControl, ControlKind, ControlLock};
+    use werdenstekst_doc::{ContentControl, ControlKind, ControlLock};
     let mut s = dest(0, 0);
     let mut ctl = ContentControl::new(ControlKind::RichText);
     ctl.lock = ControlLock::SdtContentLocked;
@@ -567,7 +567,7 @@ fn a_row_level_control_on_an_overwritten_row_declines_the_overwrite() {
 
 #[test]
 fn an_overwrite_inside_a_spanning_row_control_preserves_the_row() {
-    use wordcraft_doc::{ContentControl, ControlKind, ControlLock};
+    use werdenstekst_doc::{ContentControl, ControlKind, ControlLock};
 
     let mut s = dest(1, 1);
     let mut control = ContentControl::new(ControlKind::RichText);
@@ -590,7 +590,7 @@ fn an_overwrite_inside_a_spanning_row_control_preserves_the_row() {
 /// alignment, text direction), as Word's default Paste does, and the destination's widths.
 #[test]
 fn pasted_cells_keep_the_copied_cells_formatting_and_the_destinations_widths() {
-    use wordcraft_doc::props::{Border, BorderStyle, Borders, CellProps, Rgb, TextDirection, VAlign};
+    use werdenstekst_doc::props::{Border, BorderStyle, Borders, CellProps, Rgb, TextDirection, VAlign};
 
     let format = |p: &CellProps| (p.shading, p.borders, p.valign, p.margins, p.text_direction);
     let mut source = table("s", 3, 3);
@@ -641,8 +641,8 @@ fn pasted_cells_keep_the_copied_cells_formatting_and_the_destinations_widths() {
 
 #[test]
 fn merge_formatting_keeps_destination_cell_formatting_when_overwriting_or_inserting_rows() {
-    use wordcraft_doc::CharProps;
-    use wordcraft_doc::props::{Align, Border, BorderStyle, Borders, CellProps, Rgb, VAlign};
+    use werdenstekst_doc::CharProps;
+    use werdenstekst_doc::props::{Align, Border, BorderStyle, Borders, CellProps, Rgb, VAlign};
 
     let formatting = |p: &CellProps| (p.shading, p.borders, p.valign, p.margins);
     for (col, source_cols) in [(0, 3), (1, 2)] {

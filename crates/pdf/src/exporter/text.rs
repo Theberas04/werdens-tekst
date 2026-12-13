@@ -125,7 +125,7 @@ impl Exporter<'_> {
                 if matches!(c, '\u{0E00}'..='\u{0E7F}' | '\u{0E80}'..='\u{0EFF}') {
                     is_thai_or_lao = true;
                 }
-                if wordcraft_fonts::is_rtl(c) {
+                if werdenstekst_fonts::is_rtl(c) {
                     is_rtl = true;
                 }
             }
@@ -260,7 +260,7 @@ impl Exporter<'_> {
     /// Draws a metafile text run as PDF text (outlines when the font cannot be embedded). `tf` maps
     /// its text space (`craft_metafile::Text::transform`) to the page.
     pub(crate) fn vector_text(&mut self, s: &mut Surface, t: &craft_metafile::Text, tf: kurbo::Affine) {
-        let run = wordcraft_layout::metafile_text_run(t);
+        let run = werdenstekst_layout::metafile_text_run(t);
         let Some(lay) = run.layout(t) else { return };
         let fonts: Vec<_> = run.spans.iter().map(|span| self.font(&span.face)).collect();
         if run.spans.iter().zip(&fonts).all(|(span, font)| font.is_none() && !self.outlined.contains(&span.face.id())) {

@@ -231,12 +231,12 @@ impl WordApp {
 }
 
 /// Window features for a followed link on the web: the new page gets no `window.opener` back to
-/// WordCraft's tab and no referrer (#3733).
+/// Werdens Tekst's tab and no referrer (#3733).
 #[cfg(any(target_arch = "wasm32", test))]
 const NEW_TAB_FEATURES: &str = "noopener,noreferrer";
 
 /// Open a followed link in a new tab. On the web, eframe's `open_url` calls `window.open` without
-/// `noopener`, so a page the document links to could navigate WordCraft's tab (#3733); the
+/// `noopener`, so a page the document links to could navigate Werdens Tekst's tab (#3733); the
 /// desktop opens the system browser, which has no opener.
 fn open_in_new_tab(ctx: &egui::Context, url: String) {
     #[cfg(target_arch = "wasm32")]

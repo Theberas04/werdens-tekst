@@ -1,7 +1,7 @@
 //! A file that names no font anywhere (no `w:rFonts` in its runs, styles or document defaults)
-//! opens in Times New Roman, as in Word, not in the font WordCraft gives new documents (#10367).
-use wordcraft_doc::Document;
-use wordcraft_doc::props::CharProps;
+//! opens in Times New Roman, as in Word, not in the font Werdens Tekst gives new documents (#10367).
+use werdenstekst_doc::Document;
+use werdenstekst_doc::props::CharProps;
 
 /// A package whose document, styles and font table name no font, with the given `w:docDefaults`.
 fn package(doc_defaults: &str) -> Vec<u8> {
@@ -41,10 +41,10 @@ fn a_file_that_names_no_font_opens_in_times_new_roman() {
     let tnr = "Times New Roman".to_string();
     for defaults in ["<w:docDefaults/>", "<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults>"]
     {
-        let d = wordcraft_docx::read(&package(defaults)).unwrap();
+        let d = werdenstekst_docx::read(&package(defaults)).unwrap();
         assert_eq!(first_run_font(&d), (tnr.clone(), tnr.clone()), "{defaults}");
         // Saving and reopening keeps it.
-        let again = wordcraft_docx::read(&wordcraft_docx::write(&d).unwrap()).unwrap();
+        let again = werdenstekst_docx::read(&werdenstekst_docx::write(&d).unwrap()).unwrap();
         assert_eq!(first_run_font(&again), (tnr.clone(), tnr.clone()), "{defaults} after a save");
     }
 }
@@ -53,6 +53,6 @@ fn a_file_that_names_no_font_opens_in_times_new_roman() {
 fn a_new_document_keeps_its_own_default_font() {
     let d = Document::new();
     let new_font = d.styles.resolve_char(None, &CharProps::default()).font;
-    let opened = wordcraft_docx::read(&package("<w:docDefaults/>")).unwrap();
+    let opened = werdenstekst_docx::read(&package("<w:docDefaults/>")).unwrap();
     assert_ne!(new_font, first_run_font(&opened).0, "a new document is not drawn in the fallback for files that name no font");
 }

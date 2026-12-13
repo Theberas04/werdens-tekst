@@ -9,7 +9,7 @@ use craft::menu::shortcuts::{Area, DialogState, Layout, Options, Outcome, Shortc
 use craft::ui::dialog::{DialogId, DialogResult, DialogStack, FieldRefusal, StackDialog, dialog_id};
 use egui::{Context, Ui};
 use serde_json::{Value, json};
-use wordcraft_engine::ribbon::{CONTEXTUAL_TABS, TABS};
+use werdenstekst_engine::ribbon::{CONTEXTUAL_TABS, TABS};
 
 use super::host::{DialogHooks, Settle, open_with};
 use crate::WordApp;
@@ -208,13 +208,13 @@ mod tests {
     use egui::accesskit::Role;
     use egui_kittest::kittest::{By, NodeT, Queryable};
     use serde_json::json;
-    use wordcraft_engine::Session;
+    use werdenstekst_engine::Session;
 
     use super::KEY;
     use crate::{Services, WordApp};
 
     fn app() -> WordApp {
-        WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default())
+        WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default())
     }
 
     /// The bindings the session's overrides give `id`; `None` when the command has no override.
@@ -334,7 +334,7 @@ mod tests {
     #[test]
     fn customize_keyboard_translates_visible_categories_once() {
         let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| app());
-        h.ctx.add_glyph_rasterizer(egui::GlyphRasterizer::new("wordcraft::customize_keyboard::pseudo_markers", |request| {
+        h.ctx.add_glyph_rasterizer(egui::GlyphRasterizer::new("werdenstekst::customize_keyboard::pseudo_markers", |request| {
             matches!(request.cluster, "⟦" | "⟧").then(|| egui::RasterizedGlyph {
                 bitmap: egui::GlyphBitmap {
                     image: egui::ColorImage::new([1, 1], vec![egui::Color32::WHITE]),
@@ -365,10 +365,10 @@ mod tests {
     #[test]
     fn linked_command_tab_follows_the_registry_location() {
         use craft::keymap::{CommandDef, Scope};
-        use wordcraft_engine::{CommandSpec, Registry};
+        use werdenstekst_engine::{CommandSpec, Registry};
 
         let copy = CommandDef::new(CommandRef::new("edit.copy"), "Copy", Scope::app());
-        let builtin = wordcraft_engine::cmd::registry();
+        let builtin = werdenstekst_engine::cmd::registry();
         assert_eq!(super::tab_with(&copy, |id| crate::app::command_board::linked_command_tab_in(id, &builtin)), "Home");
 
         let moved_spec = builtin.get("edit.copy").expect("edit.copy in registry");

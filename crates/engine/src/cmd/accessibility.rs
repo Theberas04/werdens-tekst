@@ -10,11 +10,11 @@
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
-use wordcraft_doc::fill::Fill;
-use wordcraft_doc::para::{InlineObject, OBJ, ShapeKind};
-use wordcraft_doc::props::{Rgb, TextColor, VMerge};
-use wordcraft_doc::table::Table;
-use wordcraft_doc::{Block, Document, Paragraph, PartKind, Path, Pos, StoryRef};
+use werdenstekst_doc::fill::Fill;
+use werdenstekst_doc::para::{InlineObject, OBJ, ShapeKind};
+use werdenstekst_doc::props::{Rgb, TextColor, VMerge};
+use werdenstekst_doc::table::Table;
+use werdenstekst_doc::{Block, Document, Paragraph, PartKind, Path, Pos, StoryRef};
 
 /// Most issues reported (a hostile document can't make the report huge).
 const MAX_ISSUES: usize = 500;
@@ -284,7 +284,7 @@ impl Checker<'_> {
                 "action": {"label": "Repeat Header Rows", "command": "table.repeatHeader", "params": {"value": true}},
             }));
         }
-        let empty = |c: &wordcraft_doc::table::Cell| {
+        let empty = |c: &werdenstekst_doc::table::Cell| {
             c.blocks.iter().all(|b| match &**b {
                 Block::Para(p) => p.text.trim().is_empty(),
                 _ => false,
@@ -378,9 +378,9 @@ pub fn contrast_ratio(a: Rgb, b: Rgb) -> f64 {
 #[cfg(test)]
 mod tests {
     use serde_json::json;
-    use wordcraft_doc::props::{Rgb, TextColor};
-    use wordcraft_doc::table::Table;
-    use wordcraft_doc::{CharProps, Document, Paragraph, PartKind, Path, StoryRef, para_block};
+    use werdenstekst_doc::props::{Rgb, TextColor};
+    use werdenstekst_doc::table::Table;
+    use werdenstekst_doc::{CharProps, Document, Paragraph, PartKind, Path, StoryRef, para_block};
 
     use crate::Session;
 
@@ -396,8 +396,8 @@ mod tests {
 
     #[test]
     fn picture_alt_text_reports_standalone_filenames_only() {
-        use wordcraft_doc::para::{AltText, Float, InlineObject};
-        use wordcraft_doc::{Path, StoryRef};
+        use werdenstekst_doc::para::{AltText, Float, InlineObject};
+        use werdenstekst_doc::{Path, StoryRef};
 
         let cases = [
             ("", "", false, false),
@@ -458,7 +458,7 @@ mod tests {
 
     #[test]
     fn accessibility_selects_exact_link_text_across_formatting_runs() {
-        use wordcraft_doc::{CharProps, Path, StoryRef};
+        use werdenstekst_doc::{CharProps, Path, StoryRef};
 
         let rows: &[&[(&str, Option<&str>, bool, bool)]] = &[
             &[("For readers who click here, see ", None, false, false), ("Course syllabus", Some("a"), false, false)],
@@ -509,7 +509,7 @@ mod tests {
     #[test]
     fn accessibility_only_warns_when_all_default_language_slots_are_unset() {
         use std::sync::Arc;
-        use wordcraft_doc::{Path, StoryRef};
+        use werdenstekst_doc::{Path, StoryRef};
 
         for (defaults, normal_lang, expected) in [
             ([None, None, None], None, true),
@@ -529,7 +529,7 @@ mod tests {
             let paragraph = doc.para_mut(StoryRef::Body, &Path::top(0)).unwrap();
             paragraph.format(0, "Lisboa".len(), &|props| props.lang = Some("pt-PT".into())).unwrap();
 
-            let reopened = wordcraft_docx::read(&wordcraft_docx::write(&doc).unwrap()).unwrap();
+            let reopened = werdenstekst_docx::read(&werdenstekst_docx::write(&doc).unwrap()).unwrap();
             let mut session = Session::new(reopened);
             let styles = session.doc.styles.clone();
             let body = session.doc.body[0].clone();
@@ -629,7 +629,7 @@ mod tests {
         // Nested text boxes can arrive in imported documents; the insertion command disallows making one.
         let nested_id = s.doc.add_part(PartKind::TextBox, vec![para_block(Paragraph::with_text("Nested text", Default::default()))]);
         let mut nested_box = s.doc.para(StoryRef::Body, &Path::top(0)).unwrap().objects.last().unwrap().clone();
-        let wordcraft_doc::para::InlineObject::Shape { story, .. } = &mut nested_box else { panic!("text box shape") };
+        let werdenstekst_doc::para::InlineObject::Shape { story, .. } = &mut nested_box else { panic!("text box shape") };
         *story = Some(nested_id);
         let at = s.doc.end_of(StoryRef::Part(parent));
         s.doc.insert_object(&at, nested_box, &CharProps::default()).unwrap();
@@ -655,8 +655,8 @@ mod tests {
         let mut s = Session::new(Document::from_text("Body"));
         let story = StoryRef::Part(add_text_box(&mut s, StoryRef::Body));
         let owner = s.doc.para_mut(StoryRef::Body, &Path::top(0)).unwrap().objects.last_mut().unwrap();
-        let wordcraft_doc::para::InlineObject::Shape { fill, .. } = owner else { panic!("text box shape") };
-        *fill = Some(wordcraft_doc::fill::Fill::solid(Rgb::BLACK));
+        let werdenstekst_doc::para::InlineObject::Shape { fill, .. } = owner else { panic!("text box shape") };
+        *fill = Some(werdenstekst_doc::fill::Fill::solid(Rgb::BLACK));
         let path = Path::top(0);
         s.doc.para_mut(story, &path).unwrap().runs[0].props.color = Some(TextColor::Rgb(Rgb::WHITE));
         let contrast = |s: &Session| super::check(&s.doc).iter().any(|i| i["rule"] == "contrast" && i["pos"]["story"] == json!(story));
@@ -683,7 +683,7 @@ mod tests {
             CharProps { color: Some(TextColor::Rgb(Rgb(0xbb, 0xbb, 0xbb))), link: Some("https://example.com".into()), ..Default::default() };
         let mut blocks = vec![make("Header heading one", Some(0), CharProps::default()), make("click here", Some(2), low_contrast_link)];
         blocks.extend((0..4).map(|_| para_block(Paragraph::new())));
-        blocks.push(std::sync::Arc::new(wordcraft_doc::Block::Table(Table::new(2, 1, 80.0))));
+        blocks.push(std::sync::Arc::new(werdenstekst_doc::Block::Table(Table::new(2, 1, 80.0))));
         let header = doc.add_part(PartKind::Header, blocks);
         doc.last_section.headers.default = Some(header);
         let issues = super::check(&doc);

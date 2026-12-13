@@ -11,9 +11,9 @@ use craft::ui::sections::GroupBox;
 use craft::ui::text::TextField;
 use egui::Ui;
 use serde_json::{Value, json};
-use wordcraft_doc::{Document, StoryRef};
-use wordcraft_engine::Session;
-use wordcraft_engine::cmd::review::discussion_root;
+use werdenstekst_doc::{Document, StoryRef};
+use werdenstekst_engine::Session;
+use werdenstekst_engine::cmd::review::discussion_root;
 
 use super::WordApp;
 

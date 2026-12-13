@@ -64,7 +64,7 @@ fn run_actions(app: &mut WordApp, actions: Vec<StartAction>) {
 /// Home: a greeting, Blank plus a short row of templates with a link to New, then Recent.
 pub(super) fn home(ui: &mut Ui, app: &mut WordApp) {
     let ctx = ui.ctx().clone();
-    let hour = wordcraft_engine::cmd::local_now().3.0;
+    let hour = werdenstekst_engine::cmd::local_now().3.0;
     let greeting = if hour < 12 {
         "Good morning"
     } else if hour < 18 {
@@ -106,12 +106,12 @@ pub(super) fn open(ui: &mut Ui, app: &mut WordApp) {
         let _ = app.run("ui.openFileDialog", json!({}));
     }
     // Linux and the BSDs (#576): the system dialog needs a file chooser portal or zenity; when it
-    // doesn't show up, WordCraft's own browser is always one click away.
+    // doesn't show up, Werdens Tekst's own browser is always one click away.
     #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
     if clicked(
-        &Button::new(label("Browse in WordCraft…"))
+        &Button::new(label("Browse in Werdens Tekst…"))
             .id_salt("open-browse-own")
-            .tooltip(tl!("Open a file with WordCraft's own browser when the system file dialog doesn't appear.").to_owned())
+            .tooltip(tl!("Open a file with Werdens Tekst's own browser when the system file dialog doesn't appear.").to_owned())
             .show(ui),
     ) {
         let _ = app.run("ui.fileBrowser", json!({"purpose": "open"}));

@@ -80,7 +80,7 @@ pub(crate) fn scope() -> craft::ui::runtime::commands::CommandScope {
 }
 
 /// A personal template: what the gallery needs of a listing entry.
-type PersonalTemplate = wordcraft_engine::cmd::user_templates::PersonalTemplate;
+type PersonalTemplate = werdenstekst_engine::cmd::user_templates::PersonalTemplate;
 
 /// The templates folder setting and the listing File › New shows for it.
 #[derive(Clone)]
@@ -195,7 +195,7 @@ pub(crate) fn show(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut WordApp) {
     let _ = Row::new().fill().show(ui, |ui, _| {
         side_menu(ui, band, &current, has_document, show_discord, &choice);
         let print = current == "print";
-        // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in WordCraft…).
+        // Stacked rows' spacing between a page's controls, as production's (Browse… over Browse in Werdens Tekst…).
         // The page stands on the window's background (production's `t.ribbon`, #f9f9f9 light), not the white panel,
         // a page's margin off the window and the side menu (production's 40 pt sides, 30 pt top).
         let mut body = Stack::new().fill().pad(Pad::Page).gap(Gap::Stack).surface(SurfaceKind::Background);
@@ -278,7 +278,7 @@ fn side_menu(ui: &mut Ui, band: f32, current: &str, has_document: bool, show_dis
             );
         })
         .show(ui, |ui, _| {
-            let _ = inspect::record(ui, egui::Id::unique("wordcraft-backstage-pages"), |ui| {
+            let _ = inspect::record(ui, egui::Id::unique("werdenstekst-backstage-pages"), |ui| {
                 // The rows are the side menu place's: production's 38 pt rows of 14 pt names.
                 with_env(
                     ui,

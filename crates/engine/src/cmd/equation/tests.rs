@@ -1,6 +1,6 @@
 use super::*;
 use crate::Session;
-use wordcraft_doc::Document;
+use werdenstekst_doc::Document;
 
 fn session() -> Session {
     let mut s = Session::new(Document::new());
@@ -32,7 +32,7 @@ fn nested_equation_edits_refuse_before_save_would_lose_content() {
     assert_eq!(s.rev(), rev);
     let native = serde_json::to_vec(&s.doc).unwrap();
     assert_eq!(serde_json::from_slice::<Document>(&native).unwrap(), before);
-    let reopened = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+    let reopened = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
     let at = &s.math.as_ref().unwrap().at;
     let Some(InlineObject::Equation { math: expected, .. }) = before.para_at(at).unwrap().object_at(at.off) else { panic!() };
     let Some(InlineObject::Equation { math: actual, .. }) = reopened.para_at(at).unwrap().object_at(at.off) else { panic!() };
@@ -94,7 +94,7 @@ fn nested_equation_templates_keep_their_native_and_docx_content() {
                 if let MNode::Matrix { rows, col_jc } = node
                     && col_jc.is_empty()
                 {
-                    col_jc.resize(rows.iter().map(Vec::len).max().unwrap_or(0), wordcraft_doc::math::ColJc::Center);
+                    col_jc.resize(rows.iter().map(Vec::len).max().unwrap_or(0), werdenstekst_doc::math::ColJc::Center);
                 }
                 for i in 0..me::child_count(node) {
                     if let Some(arg) = me::child_mut(node, i) {
@@ -104,7 +104,7 @@ fn nested_equation_templates_keep_their_native_and_docx_content() {
             }
         }
         explicit_matrix_defaults(&mut expected);
-        let back = Session::new(wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap());
+        let back = Session::new(werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap());
         assert_eq!(nodes_of(&back, at).unwrap(), expected, "{id}");
     }
 }
@@ -137,7 +137,7 @@ fn nested_equation_limits_include_tables_and_allow_reducing_old_trees() {
         let at = s.math.as_ref().unwrap().at.clone();
         assert_eq!(at.path.depth(), tables);
         assert_eq!(serde_json::from_slice::<Document>(&serde_json::to_vec(&s.doc).unwrap()).unwrap(), s.doc, "{tables}");
-        let back = Session::new(wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap());
+        let back = Session::new(werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap());
         assert_eq!(nodes_of(&back, &at), nodes_of(&s, &at), "{tables}");
     }
     // Import limits are unchanged. A pre-existing native tree beyond the editing limit can
@@ -485,13 +485,13 @@ fn imported(math: &str) -> Session {
         zw.add(name, xml.as_bytes(), craft_zip::Compression::Deflated).unwrap();
     }
     let bytes = zw.finish().unwrap();
-    let mut s = Session::new(wordcraft_docx::read(&bytes).unwrap());
+    let mut s = Session::new(werdenstekst_docx::read(&bytes).unwrap());
     s.run("equation.edit", &json!({})).unwrap();
     s
 }
 
 fn document_xml(s: &Session) -> String {
-    let bytes = wordcraft_docx::write(&s.doc).unwrap();
+    let bytes = werdenstekst_docx::write(&s.doc).unwrap();
     let mut z = craft_zip::Archive::open(&bytes, craft_zip::Limits { max_entries: 10_000, max_total_bytes: 64 << 20 }).unwrap();
 
     String::from_utf8(z.read("word/document.xml", 16 << 20).unwrap().unwrap()).unwrap()
@@ -505,7 +505,7 @@ fn removing_numbers_keeps_every_row() {
         s.run("insert.equation", &json!({"linear": numbered})).unwrap();
         s.run("equation.number", &json!({"value": false})).unwrap();
         assert_eq!(linear(&s), "█(a@b)", "{numbered}");
-        let mut back = Session::new(wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap());
+        let mut back = Session::new(werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap());
         assert_eq!(back.run("equation.get", &json!({})).unwrap()["linear"], "█(a@b)", "{numbered} after save and reopen");
         s.run("edit.undo", &json!({})).unwrap();
         assert_eq!(linear(&s), numbered, "Undo restores the numbers");
@@ -526,16 +526,16 @@ fn colour_survives_save_and_reopen() {
     s.run("select.all", &json!({})).unwrap();
     s.run("format.color", &json!({"color": "C00000"})).unwrap();
     assert!(document_xml(&s).contains(r#"<w:color w:val="C00000"/></w:rPr><m:t"#), "the math runs carry the colour");
-    let mut back = Session::new(wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap());
+    let mut back = Session::new(werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap());
     back.run("equation.edit", &json!({})).unwrap();
     let at = back.math.as_ref().unwrap().at.clone();
     let p = back.doc.para_at(&at).unwrap();
     let (_, props) = p.run_ranges().find(|(r, _)| r.contains(&at.off)).unwrap();
-    assert_eq!(props.color, Some(wordcraft_doc::props::TextColor::Rgb(wordcraft_doc::props::Rgb(0xC0, 0, 0))), "the equation's colour is back");
+    assert_eq!(props.color, Some(werdenstekst_doc::props::TextColor::Rgb(werdenstekst_doc::props::Rgb(0xC0, 0, 0))), "the equation's colour is back");
     let Some(InlineObject::Equation { math, .. }) = p.object_at(at.off) else { panic!() };
     let mut nodes = math.nodes.clone();
     let mut runs = 0;
-    wordcraft_doc::math_edit::each_run_mut(&mut nodes, &mut |r| {
+    werdenstekst_doc::math_edit::each_run_mut(&mut nodes, &mut |r| {
         runs += 1;
         assert_eq!(r.color, None, "the colour is the equation's, not stuck on each run");
     });

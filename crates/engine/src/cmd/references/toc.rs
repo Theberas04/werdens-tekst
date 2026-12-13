@@ -153,7 +153,7 @@ fn toc_entries(s: &Session, f: &FieldCode) -> Vec<TocEntry> {
             let l = heading_style_level(p).or_else(|| {
                 s.doc
                     .styles
-                    .resolve_para(&wordcraft_doc::ParaProps { style: p.props.style.clone(), ..Default::default() })
+                    .resolve_para(&werdenstekst_doc::ParaProps { style: p.props.style.clone(), ..Default::default() })
                     .outline_level
                     .map(|l| l + 1)
             })?;
@@ -283,7 +283,7 @@ pub fn caret_in_toc(s: &Session) -> bool {
 
 /// The range field `range_toc_to_field` converts: an unlocked, top-level TOC (not a table of
 /// figures) when the body has no engine TOC yet.
-fn convertible_toc_range(s: &Session, r: &wordcraft_doc::FieldRange) -> bool {
+fn convertible_toc_range(s: &Session, r: &werdenstekst_doc::FieldRange) -> bool {
     let field = FieldCode::parse(&r.instr);
     toc_range(s).is_none()
         && field.name == "TOC"
@@ -525,7 +525,7 @@ pub(crate) fn toc_bookmark(s: &mut Session, i: usize, lead: usize) -> Result<Str
 }
 
 fn bookmark_heading(s: &mut Session, path: &Path, lead: usize) -> Result<String, CmdError> {
-    const MARK: usize = wordcraft_doc::para::OBJ.len_utf8();
+    const MARK: usize = werdenstekst_doc::para::OBJ.len_utf8();
     let para = s.doc.para(StoryRef::Body, path).ok_or_else(|| CmdError::Failed("heading is gone".into()))?;
     if let Some(InlineObject::BookmarkStart { name }) = para.object_at(lead)
         && name.starts_with("_Toc")
@@ -597,7 +597,7 @@ fn regenerate_toc(s: &mut Session, leader: Option<TabLeader>, tabs: &[(String, V
     // column's, as Word does (#3889); after a field paragraph ending a section, the next section's.
     let after_break = s.doc.body.get(start).and_then(|b| b.as_para()).is_some_and(|p| p.section.is_some());
     let section = s.doc.section_index_of(start + usize::from(after_break));
-    let column = |x: &wordcraft_doc::SectionProps| x.column_boxes().first().map_or(x.text_width(), |(_, w)| *w);
+    let column = |x: &werdenstekst_doc::SectionProps| x.column_boxes().first().map_or(x.text_width(), |(_, w)| *w);
     let width = s.doc.sections().get(section).map_or_else(|| column(&crate::cmd::page::sect(s)), |(_, x)| column(x));
     let entries = toc_entries(s, &f);
     for level in entries.iter().map(|e| e.level + 1).collect::<std::collections::BTreeSet<_>>() {
@@ -678,21 +678,21 @@ fn regenerate_toc(s: &mut Session, leader: Option<TabLeader>, tabs: &[(String, V
 /// measured from a Word-written TOC (a bench fixture): its 50 numbered level-2 entries have a
 /// left stop at indent + number width + 220 twips, one per number width ("4.1" and "4.10" each
 /// get their own), with the number in 10 pt Arial, so the gap is not an em of the number's font.
-fn number_tab(s: &Session, props: &wordcraft_doc::ParaProps, direct: &[TabStop], text: &str, limit: f32) -> Option<Vec<TabStop>> {
+fn number_tab(s: &Session, props: &werdenstekst_doc::ParaProps, direct: &[TabStop], text: &str, limit: f32) -> Option<Vec<TabStop>> {
     // Resolved with `direct`, as layout resolves the entry: a direct stop (a Clear too) replaces
     // the style's stop at its place, and Clear stops are gone.
-    let para = wordcraft_doc::ParaProps { style: props.style.clone(), tabs: Some(direct.to_vec()), ..Default::default() };
+    let para = werdenstekst_doc::ParaProps { style: props.style.clone(), tabs: Some(direct.to_vec()), ..Default::default() };
     let style = s.doc.styles.resolve_para(&para);
     let number = text.split('\t').next()?;
     let c = s.doc.styles.resolve_char(props.style.as_deref(), &CharProps::default());
-    let face = wordcraft_fonts::word::resolve(&c.font, c.bold, c.italic).face;
+    let face = werdenstekst_fonts::word::resolve(&c.font, c.bold, c.italic).face;
     // As layout measures it: kerned only when the run's kerning covers its size, advances at the
     // character scale, plus the character spacing after every character.
-    let kern_off = [wordcraft_fonts::feature_value(b"kern", 0)];
+    let kern_off = [werdenstekst_fonts::feature_value(b"kern", 0)];
     let features = if c.kerned() { &[][..] } else { &kern_off[..] };
     let k = c.size / face.upem.max(1.0) as f32 * c.scale / 100.0;
-    let advances: f32 = wordcraft_fonts::shape(&face, number, features, |c| c).iter().map(|g| g.x_advance as f32 * k).sum();
-    let spacing = c.spacing * wordcraft_doc::cluster::cluster_starts(number).len() as f32;
+    let advances: f32 = werdenstekst_fonts::shape(&face, number, features, |c| c).iter().map(|g| g.x_advance as f32 * k).sum();
+    let spacing = c.spacing * werdenstekst_doc::cluster::cluster_starts(number).len() as f32;
     let end = style.indent_left + style.indent_first + advances + spacing;
     let usable = |t: &TabStop| matches!(t.align, TabAlign::Left | TabAlign::Center | TabAlign::Decimal) && t.pos > end && t.pos < limit;
     // A hanging indent's implicit stop serves while the number ends before it.
@@ -710,11 +710,11 @@ fn number_tab(s: &Session, props: &wordcraft_doc::ParaProps, direct: &[TabStop],
 /// sets before that. Those stops are for a number set off by a tab (`1.1<tab>Title`); with the
 /// number set off by a space, or no number, a short entry's page tab would stop at one of them
 /// (without the leader), and so would the tab on the last line of an entry that wraps.
-fn entry_tabs(s: &Session, props: &wordcraft_doc::ParaProps, text: &str, right: TabStop) -> Vec<TabStop> {
+fn entry_tabs(s: &Session, props: &werdenstekst_doc::ParaProps, text: &str, right: TabStop) -> Vec<TabStop> {
     let mut tabs = props.tabs.clone().unwrap_or_default();
     tabs.retain(|t| t.pos < right.pos - 0.5 && !matches!(t.align, TabAlign::Right | TabAlign::Bar));
     if !text.contains('\t') {
-        let style = s.doc.styles.resolve_para(&wordcraft_doc::ParaProps { style: props.style.clone(), ..Default::default() });
+        let style = s.doc.styles.resolve_para(&werdenstekst_doc::ParaProps { style: props.style.clone(), ..Default::default() });
         for t in style.tabs {
             if t.pos < right.pos - 0.5 && !matches!(t.align, TabAlign::Right | TabAlign::Bar) {
                 tabs.push(TabStop { pos: t.pos, align: TabAlign::Clear, leader: TabLeader::None });

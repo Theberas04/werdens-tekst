@@ -10,9 +10,9 @@ use craft::ui::tabs::{Tab, TabKind, TabStrip};
 use craft::ui::text::TextField;
 use egui::Ui;
 use serde_json::json;
-use wordcraft_doc::numbering::{Counters, LevelSuffix};
-use wordcraft_doc::section::NumFormat;
-use wordcraft_doc::{Document, Path, Pos, StoryRef};
+use werdenstekst_doc::numbering::{Counters, LevelSuffix};
+use werdenstekst_doc::section::NumFormat;
+use werdenstekst_doc::{Document, Path, Pos, StoryRef};
 
 use super::WordApp;
 

@@ -12,7 +12,7 @@ use craft::ui::list::{ThumbAspect, ThumbSize};
 use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::{HAlign, TextRun};
 use craft::ui::tile_grid::{CaptionPlace, Tile, TileGrid};
-use wordcraft_doc::props::Align;
+use werdenstekst_doc::props::Align;
 
 use super::common::{centred_two_rows, icon_only, menu_button, painted_ibeam_over, two_rows};
 use super::underline::underline_menu;
@@ -272,7 +272,7 @@ fn format_font_size(s: f64) -> String {
 fn font_size_entries() -> &'static [Entry<String>] {
     static ENTRIES: std::sync::OnceLock<Vec<Entry<String>>> = std::sync::OnceLock::new();
     ENTRIES.get_or_init(|| {
-        wordcraft_engine::cmd::format::SIZES
+        werdenstekst_engine::cmd::format::SIZES
             .iter()
             .map(|s| {
                 let label = format_font_size(f64::from(*s));
@@ -285,7 +285,7 @@ fn font_size_entries() -> &'static [Entry<String>] {
 pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
     // Read directly, not as a command: every command consumes the engine's pending undo joins, and
     // the ribbon draws between an input method's deletion and the commit that replaces it.
-    let st = wordcraft_engine::cmd::format::cached_state(&app.session);
+    let st = werdenstekst_engine::cmd::format::cached_state(&app.session);
     let flag = |k: &str| st.get(k).and_then(Value::as_bool).unwrap_or(false);
     row.group(ribbon_group("clipboard", "Clipboard", "paste", Some("edit.clipboardPane")), |ui| {
         SplitButton::<u8>::command(
@@ -402,8 +402,8 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
         });
     });
     row.group(ribbon_group("paragraph", "Paragraph", "paragraph", Some("para.dialog")), |ui| {
-        let rp = app.session.doc.para_at(&app.session.sel.focus).map(|_| wordcraft_engine::cmd::para::selection_para(&app.session));
-        let lists = wordcraft_engine::cmd::para::list_buttons(&app.session.doc, rp.as_ref().and_then(|r| r.numbering));
+        let rp = app.session.doc.para_at(&app.session.sel.focus).map(|_| werdenstekst_engine::cmd::para::selection_para(&app.session));
+        let lists = werdenstekst_engine::cmd::para::list_buttons(&app.session.doc, rp.as_ref().and_then(|r| r.numbering));
         // Alignment is shown as it reads on the page, so Left and Right swap in a right-to-left paragraph.
         let (align, rtl) = rp.as_ref().map_or((Align::Left, false), |r| (r.align.visual(r.bidi), r.bidi));
         let marks = app.session.view.marks;
@@ -640,7 +640,7 @@ mod tests {
     use egui::vec2;
     use egui_kittest::kittest::{By, Queryable};
     use serde_json::json;
-    use wordcraft_engine::Session;
+    use werdenstekst_engine::Session;
 
     /// Unequal rows share the Paragraph body's horizontal centre, also in an RTL layout and in
     /// the collapsed group's popover. Centring must not stretch, shrink, overlap or drop controls.
@@ -662,7 +662,7 @@ mod tests {
         ];
         let mut original_sizes: Option<Vec<egui::Vec2>> = None;
         for (width, rtl, collapsed) in [(1440.0, false, false), (700.0, false, true), (1440.0, true, false), (700.0, true, true)] {
-            let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+            let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
             app.ui.language = "en".into();
             let mut h = crate::test_harness::builder().with_size(vec2(width, 900.0)).build_ui_state(
                 move |ui, app: &mut WordApp| {
@@ -719,7 +719,7 @@ mod tests {
     /// after `tooltip::DELAY`, and hides it while a ribbon menu is open.
     #[test]
     fn keyboard_focus_shows_the_hint_after_a_delay_but_not_over_a_menu() {
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), crate::Services::default());
         app.ui.language = "en".into();
         app.run("ui.tab", json!({"tab": "Home"})).unwrap();
         let mut h = crate::test_harness::builder().with_size(vec2(2560.0, 900.0)).build_ui_state(

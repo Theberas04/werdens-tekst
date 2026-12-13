@@ -2,7 +2,7 @@ use craft::automation::control::{ControlChannel, Reply};
 use craft::automation::screenshot::DocumentId;
 use craft::ui::runtime::motion::now;
 use craft::ui::runtime::windows::WindowHost;
-use wordcraft_engine::file_access::{AutomationRoots, confine};
+use werdenstekst_engine::file_access::{AutomationRoots, confine};
 
 use super::WordApp;
 use crate::control;
@@ -79,16 +79,16 @@ impl WordApp {
 /// The web build has no agent link: nothing is confined.
 #[cfg(target_arch = "wasm32")]
 impl WordApp {
-    pub(crate) fn agent_roots(&self) -> Option<std::sync::Arc<wordcraft_engine::file_access::AutomationRoots>> {
+    pub(crate) fn agent_roots(&self) -> Option<std::sync::Arc<werdenstekst_engine::file_access::AutomationRoots>> {
         None
     }
 
-    pub(crate) fn frame_roots(&self, _: &egui::Context) -> Option<std::sync::Arc<wordcraft_engine::file_access::AutomationRoots>> {
+    pub(crate) fn frame_roots(&self, _: &egui::Context) -> Option<std::sync::Arc<werdenstekst_engine::file_access::AutomationRoots>> {
         None
     }
 }
 
-/// The roots a request was sent for (`agentRoots`: `read` and `write`, which `wordcraft-cli mcp`
+/// The roots a request was sent for (`agentRoots`: `read` and `write`, which `werdenstekst-cli mcp`
 /// adds for the roots it was started with), taken out of `params` and checked against the roots
 /// this window confines agents to now (`active`): a request whose roots aren't those is refused
 /// before it runs (RFC-0015 §6), so a CLI never works in folders other than its own, whatever the
@@ -97,7 +97,7 @@ pub(crate) fn bind_agent_roots(params: &mut serde_json::Value, active: Option<&A
     let Some(sent) = params.as_object_mut().and_then(|p| p.remove(AGENT_ROOTS)) else { return Ok(()) };
     let path = |key: &str| sent.get(key).and_then(serde_json::Value::as_str).map(std::path::Path::new);
     let Some(active) = active else {
-        return Err("this window confines agents to no folders now, so it takes no request sent for the roots of `wordcraft-cli mcp`".into());
+        return Err("this window confines agents to no folders now, so it takes no request sent for the roots of `werdenstekst-cli mcp`".into());
     };
     let (read, write) = (path("read"), path("write"));
     if read.is_some() && read == active.read_root() && write.is_some() && write == active.write_root() {
@@ -105,7 +105,7 @@ pub(crate) fn bind_agent_roots(params: &mut serde_json::Value, active: Option<&A
     }
     let show = |p: Option<&std::path::Path>| p.map_or_else(|| "none".to_string(), |p| p.display().to_string());
     Err(format!(
-        "this window's agent folders (read {}, write {}) aren't the roots `wordcraft-cli mcp` was started with (read {}, write {}): restart it with the folders in File › Options › Agents as the roots",
+        "this window's agent folders (read {}, write {}) aren't the roots `werdenstekst-cli mcp` was started with (read {}, write {}): restart it with the folders in File › Options › Agents as the roots",
         show(active.read_root()),
         show(active.write_root()),
         show(read),

@@ -1,17 +1,17 @@
-//! `wordcraft-cli mcp` without `--headless`: each tool call goes to the open WordCraft window while the person
+//! `werdenstekst-cli mcp` without `--headless`: each tool call goes to the open Werdens Tekst window while the person
 //! lets agents use it (File › Options › Agents › Let AI agents use this window; with the suite's
-//! `AI-MCP` flag, the ArtCraft Launcher's switch), found through the connection file its
+//! `AI-MCP` flag, the Werdens Media Launcher's switch), found through the connection file its
 //! agent link publishes, and otherwise to a session without a window. The file is read again
 //! before every call, so the app may start, quit or move to another port while the MCP client
 //! stays connected, and the client's configuration holds no port and no token.
 //!
 //! While agents may use the app but it is closed, the closed-app choice of File › Options › Agents
-//! (or `--when-closed`) decides: start WordCraft and wait for it, work without a window in the
+//! (or `--when-closed`) decides: start Werdens Tekst and wait for it, work without a window in the
 //! agent folders, or answer with an error that asks to open it. A session that went headless stays
 //! headless, so documents don't move under the agent.
 //!
 //! The lookup is the framework's, shared by every Craft app (`craft::automation::agents::Live`);
-//! this module supplies WordCraft's parts: its saved agent settings, its window client
+//! this module supplies Werdens Tekst's parts: its saved agent settings, its window client
 //! ([`Remote::window`], with the challenge handshake) and its headless session ([`Headless`],
 //! always confined to folders).
 
@@ -23,7 +23,7 @@ use craft::automation::agents::{self, AgentSettings, Consent, HeadlessFolders, L
 use craft::settings::{Location, OpenOptions, Settings, SettingsStore};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use wordcraft_engine::file_access::AutomationRoots;
+use werdenstekst_engine::file_access::AutomationRoots;
 
 use crate::Headless;
 use crate::backend::{Backend, Remote};
@@ -31,12 +31,12 @@ use crate::backend::{Backend, Remote};
 pub use craft::automation::agents::WhenAppClosed;
 pub use craft::control::agents::AgentFolders;
 
-/// The id the ArtCraft Launcher's app list names WordCraft by (its catalog id).
-pub const LAUNCHER_APP_ID: &str = "wordcraft";
+/// The id the Werdens Media Launcher's app list names Werdens Tekst by (its catalog id).
+pub const LAUNCHER_APP_ID: &str = "werdenstekst";
 /// The app's name in messages and in its default agent folder.
-pub const APP_NAME: &str = "WordCraft";
+pub const APP_NAME: &str = "Werdens Tekst";
 /// The desktop app's file name beside the CLI (without `.exe`).
-const APP_EXE: &str = "wordcraft";
+const APP_EXE: &str = "werdenstekst";
 
 /// The part of the app's saved settings `mcp` reads: File › Options › Agents, the `integrations`
 /// section of `config.toml`, read as the app's settings store reads it.
@@ -46,7 +46,7 @@ struct AgentPrefs {
     integrations: Integrations,
 }
 
-/// File › Options › Agents as the app saves it (`wordcraft_ui_egui::prefs::Integrations`): the
+/// File › Options › Agents as the app saves it (`werdenstekst_ui_egui::prefs::Integrations`): the
 /// framework's agent settings flat in the `integrations` section, and the person's own consent.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -59,7 +59,7 @@ pub struct Integrations {
 }
 
 impl Settings for AgentPrefs {
-    const APP_ID: &'static str = "wordcraft";
+    const APP_ID: &'static str = "werdenstekst";
     const SCHEMA_VERSION: u32 = 1;
 }
 
@@ -75,7 +75,7 @@ pub fn read_integrations(dir: &Path) -> Integrations {
     SettingsStore::<AgentPrefs>::read(&OpenOptions::new(Location::Dir(dir.to_path_buf()))).0.integrations
 }
 
-/// The suite's `AI-MCP` flag (`ArtCraft/flags.toml` or `CRAFT_FLAGS`): with it the launcher's
+/// The suite's `AI-MCP` flag (`Werdens Media/flags.toml` or `CRAFT_FLAGS`): with it the launcher's
 /// switch decides whether agents may use the window; without it the person's consent in File ›
 /// Options › Agents.
 pub fn mcp_flag() -> bool {
@@ -89,13 +89,13 @@ pub fn agents_allowed_now(connect_agents: bool) -> bool {
     agents::agents_allowed(agents::mcp_flag(), agents::launcher_allows(LAUNCHER_APP_ID), connect_agents)
 }
 
-/// Where the person lets agents use WordCraft's window, for messages: the launcher's switch with the
+/// Where the person lets agents use Werdens Tekst's window, for messages: the launcher's switch with the
 /// suite's `AI-MCP` flag, otherwise File › Options › Agents.
 pub fn how_to_let_agents_in() -> &'static str {
     if agents::mcp_flag() {
-        "turn on AI agents in ArtCraft Launcher › Settings › AI agents"
+        "turn on AI agents in Werdens Media Launcher › Settings › AI agents"
     } else {
-        "turn on File › Options › Agents › Let AI agents use this window in WordCraft"
+        "turn on File › Options › Agents › Let AI agents use this window in Werdens Tekst"
     }
 }
 
@@ -145,7 +145,7 @@ pub struct LiveConfig {
     /// Whether the person lets agents use the app now, given the saved `connect_agents`
     /// ([`agents_allowed_now`]); tests replace it.
     pub allowed: fn(bool) -> bool,
-    /// The folder agents use when the person chose none: `Documents/ArtCraft/Agents/WordCraft`;
+    /// The folder agents use when the person chose none: `Documents/Werdens Media/Agents/Werdens Tekst`;
     /// tests replace it.
     pub default_folder: Option<PathBuf>,
     /// Whether calls to the window carry the roots ([`AGENT_ROOTS`]), so the window runs them only
@@ -172,10 +172,10 @@ impl LiveConfig {
         }
     }
 
-    /// [`Self::new`] for the app's own settings folder (`WORDCRAFT_PROFILE_DIR`, otherwise the
+    /// [`Self::new`] for the app's own settings folder (`WERDENSTEKST_PROFILE_DIR`, otherwise the
     /// platform's); `None` without one (no home folder).
     pub fn installed() -> Option<Self> {
-        wordcraft_control_key::settings_dir().map(Self::new)
+        werdenstekst_control_key::settings_dir().map(Self::new)
     }
 }
 
@@ -254,7 +254,7 @@ impl Backend for Live {
             Some(Route::Headless(_)) => "headless session (no window)".into(),
             None => {
                 let how = if agents::mcp_flag() {
-                    "AI agents are on in ArtCraft Launcher › Settings › AI agents"
+                    "AI agents are on in Werdens Media Launcher › Settings › AI agents"
                 } else {
                     "File › Options › Agents lets AI agents use it"
                 };

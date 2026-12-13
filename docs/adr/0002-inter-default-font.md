@@ -3,7 +3,7 @@
 New documents used to name Word's default font, Aptos. Microsoft gives Aptos away to install, but we may not ship it,
 so on every machine without it, the default font was a missing font: drawn with a substitute and flagged with a
 warning in the font box and status bar. We decided that the default font for body text and headings is Inter,
-open-source (OFL-1.1) and close to Aptos in look, and that WordCraft ships it as a bundled font in every build,
+open-source (OFL-1.1) and close to Aptos in look, and that Werdens Tekst ships it as a bundled font in every build,
 desktop and web. Documents that already name Aptos keep it. Where Aptos is missing they are drawn in Inter first,
 and they are still flagged, because Aptos really is missing.
 
@@ -19,7 +19,7 @@ only part of it, so a default font kept there would be missing in some builds.
 
 ## Consequences
 
-- A DOCX saved from WordCraft names Inter. Someone opening it in Word without Inter sees Word's substitute. Saving
+- A DOCX saved from Werdens Tekst names Inter. Someone opening it in Word without Inter sees Word's substitute. Saving
   Inter inside the document (OFL allows it) is a possible later feature.
 - Layout measured with the default font changes: Inter is wider than the substitutes used before.
 - Documents that name Aptos (most Word files from 2024 on) are drawn in Inter where Aptos is missing, not in

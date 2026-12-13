@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::ops::{Range, RangeInclusive};
 
-use wordcraft_doc::Document;
-use wordcraft_fonts::ShapedGlyph;
+use werdenstekst_doc::Document;
+use werdenstekst_fonts::ShapedGlyph;
 
 use crate::DocLayout;
 use crate::display::{DisplayOptions, Draw, page_display};
@@ -137,13 +137,13 @@ impl DocLayout {
 /// character that font lacks shapes to glyph id 0. Strict export checks these same glyphs
 /// ([`missing_watermark_glyphs`]), so the check and the exporters can't drift. `None` for a
 /// blank watermark.
-pub fn watermark_run(wm: &wordcraft_doc::Watermark, max_chars: usize) -> Option<(wordcraft_fonts::FaceRef, String, Vec<ShapedGlyph>)> {
+pub fn watermark_run(wm: &werdenstekst_doc::Watermark, max_chars: usize) -> Option<(werdenstekst_fonts::FaceRef, String, Vec<ShapedGlyph>)> {
     if wm.text.trim().is_empty() {
         return None;
     }
-    let face = wordcraft_fonts::word::resolve(&wm.font, false, false).face;
+    let face = werdenstekst_fonts::word::resolve(&wm.font, false, false).face;
     let text: String = wm.text.chars().take(max_chars).collect();
-    let shaped = wordcraft_fonts::shape(&face, &text, &[], |c| c);
+    let shaped = werdenstekst_fonts::shape(&face, &text, &[], |c| c);
     Some((face, text, shaped))
 }
 
@@ -154,32 +154,32 @@ pub fn watermark_run(wm: &wordcraft_doc::Watermark, max_chars: usize) -> Option<
 pub fn metafile_text_run(t: &craft_metafile::Text) -> MetafileTextRun {
     let family = t.font.family.trim();
     let family = if family.is_empty() { METAFILE_DEFAULT_FONT } else { family };
-    let resolved = wordcraft_fonts::word::resolve(family, t.font.weight >= 600, t.font.italic);
+    let resolved = werdenstekst_fonts::word::resolve(family, t.font.weight >= 600, t.font.italic);
     let mut face = resolved.face;
-    let encoded = wordcraft_doc::symbol_fonts::is_symbol_font(family)
+    let encoded = werdenstekst_doc::symbol_fonts::is_symbol_font(family)
         && (t.font.charset == craft_metafile::SYMBOL_CHARSET || t.text.chars().any(|c| matches!(c, '\u{F020}'..='\u{F0FF}')));
     if !encoded {
-        return MetafileTextRun::single(face, wordcraft_fonts::shape(&face, &t.text, &[], |c| c));
+        return MetafileTextRun::single(face, werdenstekst_fonts::shape(&face, &t.text, &[], |c| c));
     }
-    let unicode = |c| wordcraft_doc::symbol_fonts::symbol_char(family, c).unwrap_or(c);
+    let unicode = |c| werdenstekst_doc::symbol_fonts::symbol_char(family, c).unwrap_or(c);
     let private = |c| matches!(c, '\u{E000}'..='\u{F8FF}' | '\u{F0000}'..='\u{10FFFF}');
     let missing_private = |c| private(unicode(c)) && (resolved.substituted || !resolved.face.covers(c));
     let own = |c| if !resolved.substituted && resolved.face.covers(c) { c } else { unicode(c) };
     if t.text.chars().all(|c| !missing_private(c) && face.covers(own(c))) {
-        return MetafileTextRun::single(face, wordcraft_fonts::shape(&face, &t.text, &[], own));
+        return MetafileTextRun::single(face, werdenstekst_fonts::shape(&face, &t.text, &[], own));
     }
     let shown: Vec<char> = t.text.chars().map(unicode).filter(|c| !private(*c)).collect();
     // A named font's own encoded glyph must not be translated or moved to another
     // face, even when that code also has a public Unicode equivalent. Unmapped
     // codes without an owned glyph must not prevent fallback for recognized ones.
     let owns_codes = !resolved.substituted
-        && t.text.chars().any(|c| resolved.face.covers(c) && (private(c) || wordcraft_doc::symbol_fonts::symbol_char(family, c).is_some()));
+        && t.text.chars().any(|c| resolved.face.covers(c) && (private(c) || werdenstekst_doc::symbol_fonts::symbol_char(family, c).is_some()));
     if !shown.is_empty() && !owns_codes {
         if shown.iter().all(|c| face.covers(*c)) {
             return MetafileTextRun::single(face, shape_metafile_symbols(face, &t.text, unicode, |c| private(unicode(c))));
         }
-        if let Some(fallback) = wordcraft_fonts::FontDb::global().fallback_for_run(&shown, face.id(), t.font.weight >= 600, t.font.italic) {
-            face = wordcraft_fonts::FaceRef::of(&fallback);
+        if let Some(fallback) = werdenstekst_fonts::FontDb::global().fallback_for_run(&shown, face.id(), t.font.weight >= 600, t.font.italic) {
+            face = werdenstekst_fonts::FaceRef::of(&fallback);
             return MetafileTextRun::single(face, shape_metafile_symbols(face, &t.text, unicode, |c| private(unicode(c))));
         }
     }
@@ -188,7 +188,7 @@ pub fn metafile_text_run(t: &craft_metafile::Text) -> MetafileTextRun {
     let mut spans = Vec::new();
     let mut choices = HashMap::new();
     let (mut start, mut current) = (0, face);
-    let append = |spans: &mut Vec<MetafileTextSpan>, start, end, selected: wordcraft_fonts::FaceRef| {
+    let append = |spans: &mut Vec<MetafileTextSpan>, start, end, selected: werdenstekst_fonts::FaceRef| {
         if let Some(text) = t.text.get(start..end) {
             let named = selected.id() == face.id();
             let mut glyphs = shape_metafile_symbols(
@@ -208,9 +208,9 @@ pub fn metafile_text_run(t: &craft_metafile::Text) -> MetafileTextRun {
             face
         } else {
             *choices.entry(unicode(c)).or_insert_with(|| {
-                wordcraft_fonts::FontDb::global()
+                werdenstekst_fonts::FontDb::global()
                     .fallback_for_run(&[unicode(c)], face.id(), t.font.weight >= 600, t.font.italic)
-                    .map_or(face, |fallback| wordcraft_fonts::FaceRef::of(&fallback))
+                    .map_or(face, |fallback| werdenstekst_fonts::FaceRef::of(&fallback))
             })
         };
         if offset > start && selected.id() != current.id() {
@@ -226,7 +226,7 @@ pub fn metafile_text_run(t: &craft_metafile::Text) -> MetafileTextRun {
 /// A shaped metafile record, retaining the record's metrics and each span's actual font.
 pub struct MetafileTextRun {
     /// The font whose metrics determine the record's em size, alignment and background cells.
-    pub face: wordcraft_fonts::FaceRef,
+    pub face: werdenstekst_fonts::FaceRef,
     /// Contiguous shaped spans, with clusters in the original record's byte coordinates.
     pub spans: Vec<MetafileTextSpan>,
 }
@@ -234,18 +234,18 @@ pub struct MetafileTextRun {
 /// Contiguous glyphs drawn by one face in a metafile record.
 pub struct MetafileTextSpan {
     /// The actual face that owns these glyph ids and their font-unit metrics.
-    pub face: wordcraft_fonts::FaceRef,
+    pub face: werdenstekst_fonts::FaceRef,
     /// Shaped glyphs with original text clusters and this face's native font-unit advances.
     pub glyphs: Vec<ShapedGlyph>,
 }
 
 impl MetafileTextRun {
-    fn single(face: wordcraft_fonts::FaceRef, glyphs: Vec<ShapedGlyph>) -> Self {
+    fn single(face: werdenstekst_fonts::FaceRef, glyphs: Vec<ShapedGlyph>) -> Self {
         Self { face, spans: vec![MetafileTextSpan { face, glyphs }] }
     }
 
     /// Each glyph and the font that owns its id, in the record's drawing order.
-    pub fn glyphs(&self) -> impl Iterator<Item = (wordcraft_fonts::FaceRef, &ShapedGlyph)> {
+    pub fn glyphs(&self) -> impl Iterator<Item = (werdenstekst_fonts::FaceRef, &ShapedGlyph)> {
         self.spans.iter().flat_map(|span| span.glyphs.iter().map(move |glyph| (span.face, glyph)))
     }
 
@@ -266,7 +266,7 @@ impl MetafileTextRun {
 /// Shape the recognized spans without exposing unknown private-use codes to a
 /// substitute's cmap or substitutions: a glyph there could be an unrelated icon.
 fn shape_metafile_symbols(
-    face: wordcraft_fonts::FaceRef,
+    face: werdenstekst_fonts::FaceRef,
     text: &str,
     shown: impl Fn(char) -> char,
     missing: impl Fn(char) -> bool,
@@ -274,7 +274,7 @@ fn shape_metafile_symbols(
     let mut out = Vec::new();
     let append = |out: &mut Vec<ShapedGlyph>, start, end| {
         if let Some(span) = text.get(start..end) {
-            for mut glyph in wordcraft_fonts::shape(&face, span, &[], &shown) {
+            for mut glyph in werdenstekst_fonts::shape(&face, span, &[], &shown) {
                 glyph.cluster += start;
                 out.push(glyph);
             }
@@ -381,7 +381,7 @@ pub fn layout_metafile_text(
 /// The characters of the watermark that draw as an empty box (glyph id 0), counted as
 /// [`DocLayout::missing_glyphs`] counts them; sorted by code point. The watermark is on every
 /// page, so it counts once.
-pub fn missing_watermark_glyphs(wm: &wordcraft_doc::Watermark, max_chars: usize) -> MissingGlyphs {
+pub fn missing_watermark_glyphs(wm: &werdenstekst_doc::Watermark, max_chars: usize) -> MissingGlyphs {
     let mut found = Found::default();
     if let Some((face, text, shaped)) = watermark_run(wm, max_chars) {
         let ranges = cluster_ranges(&text, &shaped);
@@ -410,7 +410,7 @@ struct MetaRun {
 
 /// A font and its slice of the record-wide glyph ids and cluster ranges.
 struct MetaSpan {
-    face: wordcraft_fonts::FaceRef,
+    face: werdenstekst_fonts::FaceRef,
     glyphs: Range<usize>,
 }
 
@@ -452,7 +452,7 @@ impl Found {
     }
 
     /// A run of glyphs of `face` (`gids`) showing `text`, glyph `k` showing `ranges[k]`.
-    fn run(&mut self, face: &wordcraft_fonts::FaceRef, gids: impl Iterator<Item = u32>, text: &str, ranges: &[Range<usize>]) {
+    fn run(&mut self, face: &werdenstekst_fonts::FaceRef, gids: impl Iterator<Item = u32>, text: &str, ranges: &[Range<usize>]) {
         let glyph_count = gids.size_hint().1.unwrap_or(0);
         let one_each = ranges.is_empty() && text.chars().count() == glyph_count;
         let mut chars = text.chars();

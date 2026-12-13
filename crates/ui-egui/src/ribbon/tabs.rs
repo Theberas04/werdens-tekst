@@ -10,17 +10,17 @@ use serde_json::{Value, json};
 
 use super::WordApp;
 
-pub const TABS: [&str; 13] = wordcraft_engine::ribbon::TABS;
+pub const TABS: [&str; 13] = werdenstekst_engine::ribbon::TABS;
 
 /// True when the caret/selection touches a picture (#147).
-pub fn has_picture_selected(s: &wordcraft_engine::Session) -> bool {
-    matches!(wordcraft_engine::cmd::objects::selected(s), Some((_, wordcraft_doc::para::InlineObject::Image { .. })))
+pub fn has_picture_selected(s: &werdenstekst_engine::Session) -> bool {
+    matches!(werdenstekst_engine::cmd::objects::selected(s), Some((_, werdenstekst_doc::para::InlineObject::Image { .. })))
 }
 
 /// Whether Shape Format has a target: a selected shape or canvas, or the text box being edited.
-pub fn has_shape_selected(s: &wordcraft_engine::Session) -> bool {
-    match wordcraft_engine::cmd::objects::selected_or_text_box(s) {
-        Some((_, o)) => matches!(o, wordcraft_doc::para::InlineObject::Shape { .. }) || o.is_canvas(),
+pub fn has_shape_selected(s: &werdenstekst_engine::Session) -> bool {
+    match werdenstekst_engine::cmd::objects::selected_or_text_box(s) {
+        Some((_, o)) => matches!(o, werdenstekst_doc::para::InlineObject::Shape { .. }) || o.is_canvas(),
         None => false,
     }
 }
@@ -64,7 +64,7 @@ pub(super) fn reading_toolbar(app: &mut WordApp, ui: &mut Ui) {
     let spacing_text = spacing.map_or_else(|| tl!("Document").to_owned(), |v| format!("{v}×"));
     let spacing_label = format!("{}: {}", tl!("Line spacing"), spacing_text);
 
-    use wordcraft_engine::cmd::view::ReadPageColor;
+    use werdenstekst_engine::cmd::view::ReadPageColor;
     let current = view.read_page_color;
     let color_names = [
         (ReadPageColor::None, tl!("None"), "none"),
@@ -112,24 +112,24 @@ pub(super) fn reading_toolbar(app: &mut WordApp, ui: &mut Ui) {
     }
 }
 
-/// Whether the selection is a SmartArt graphic WordCraft can edit (so SmartArt Design is shown).
-pub fn has_smart_art_selected(s: &wordcraft_engine::Session) -> bool {
-    wordcraft_engine::cmd::smart_art::selected_smart_art(s).is_some()
+/// Whether the selection is a SmartArt graphic Werdens Tekst can edit (so SmartArt Design is shown).
+pub fn has_smart_art_selected(s: &werdenstekst_engine::Session) -> bool {
+    werdenstekst_engine::cmd::smart_art::selected_smart_art(s).is_some()
 }
 
-/// Whether the selection is a chart WordCraft can edit (so Chart Design is shown).
-pub fn has_chart_selected(s: &wordcraft_engine::Session) -> bool {
-    wordcraft_engine::cmd::chart::selected_chart(s).is_some()
+/// Whether the selection is a chart Werdens Tekst can edit (so Chart Design is shown).
+pub fn has_chart_selected(s: &werdenstekst_engine::Session) -> bool {
+    werdenstekst_engine::cmd::chart::selected_chart(s).is_some()
 }
 
 /// Contextual tabs for the current selection (pure, tested).
-pub fn contextual_tabs(s: &wordcraft_engine::Session) -> Vec<&'static str> {
+pub fn contextual_tabs(s: &werdenstekst_engine::Session) -> Vec<&'static str> {
     let mut tabs = Vec::new();
     if s.sel.focus.path.cell().is_some() {
         tabs.push("Table Design");
         tabs.push("Table Layout");
     }
-    if wordcraft_engine::cmd::objects::has_picture_format_target(s) {
+    if werdenstekst_engine::cmd::objects::has_picture_format_target(s) {
         tabs.push("Picture Format");
     }
     if has_shape_selected(s) {
@@ -146,7 +146,7 @@ pub fn contextual_tabs(s: &wordcraft_engine::Session) -> Vec<&'static str> {
         tabs.push("Equation");
     }
     // Outline view (drawn first, next to File, as Word does).
-    if s.view.mode == wordcraft_layout::ViewMode::Outline {
+    if s.view.mode == werdenstekst_layout::ViewMode::Outline {
         tabs.push("Outlining");
     }
     tabs
@@ -216,7 +216,7 @@ mod tests {
     #[test]
     fn tab_underline_slides_and_can_reverse_mid_motion() {
         let ctx = crate::test_harness::context();
-        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Default::default());
+        let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), Default::default());
         app.ui.animations = crate::theme::Animations::On;
 
         let mut now = 1.0;

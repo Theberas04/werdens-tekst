@@ -48,8 +48,8 @@ thread_local! {
 
 /// Whether `text` is something the Date and Time preview list showed at any second since the audit began.
 fn clock_text(text: &str) -> bool {
-    let start = *CLOCK_START.get_or_init(wordcraft_engine::cmd::now_unix);
-    let now = wordcraft_engine::cmd::now_unix();
+    let start = *CLOCK_START.get_or_init(werdenstekst_engine::cmd::now_unix);
+    let now = werdenstekst_engine::cmd::now_unix();
     CLOCK_TEXTS.with_borrow_mut(|(next, set)| {
         if *next == 0 {
             *next = start;
@@ -68,8 +68,8 @@ fn clock_text(text: &str) -> bool {
 /// Remember the process-wide names drawn this frame could have come from.
 fn note_global_names() {
     GLOBAL_NAMES.with_borrow_mut(|seen| {
-        seen.extend(wordcraft_fonts::FontDb::global().families());
-        seen.extend(wordcraft_engine::proof::user_dictionary());
+        seen.extend(werdenstekst_fonts::FontDb::global().families());
+        seen.extend(werdenstekst_engine::proof::user_dictionary());
     });
 }
 
@@ -160,12 +160,12 @@ fn pseudo_app(ctx: &egui::Context) -> WordApp {
 }
 
 fn fresh_app(ctx: &egui::Context) -> WordApp {
-    CLOCK_START.get_or_init(wordcraft_engine::cmd::now_unix);
+    CLOCK_START.get_or_init(werdenstekst_engine::cmd::now_unix);
     ctx.all_styles_mut(|s| s.interaction.tooltip_delay = 0.0);
-    let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_engine::sample::sample_document()), Default::default());
+    let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_engine::sample::sample_document()), Default::default());
     // Read Aloud holds each sentence instead of starting the system's speech engine: no sound on
     // machines that have one, and no worker thread failing at its own pace on machines that don't.
-    app.session.read_aloud.backend = wordcraft_engine::speech::Backend::Hold;
+    app.session.read_aloud.backend = werdenstekst_engine::speech::Backend::Hold;
     // Help › Check for Updates answers "up to date" instead of asking GitHub, whose rate limit
     // would otherwise put the updater's error text on screen.
     #[cfg(not(target_arch = "wasm32"))]
@@ -224,38 +224,38 @@ impl<'a> Exempt<'a> {
         let mut names: std::collections::HashSet<String> = GLOBAL_NAMES.with_borrow(Clone::clone);
         names.extend(app.session.doc.styles.styles.iter().map(|s| s.name.clone()));
         // Fonts a document asks for, installed or not (the default fonts, whether bundled or not).
-        names.extend([wordcraft_doc::styles::BODY_FONT, wordcraft_doc::styles::HEADING_FONT].map(str::to_string));
+        names.extend([werdenstekst_doc::styles::BODY_FONT, werdenstekst_doc::styles::HEADING_FONT].map(str::to_string));
         // The selected SmartArt graphic's items (the Text Pane): document content.
-        if let Some(g) = wordcraft_engine::cmd::smart_art::selected_smart_art(&app.session) {
+        if let Some(g) = werdenstekst_engine::cmd::smart_art::selected_smart_art(&app.session) {
             names.extend(g.items.iter().map(|i| i.text.clone()));
         }
         // The accessibility checker's findings: like command messages, they answer scripts and
         // MCP too, so they stay English for now.
-        for i in wordcraft_engine::cmd::accessibility::check(&app.session.doc) {
+        for i in werdenstekst_engine::cmd::accessibility::check(&app.session.doc) {
             names.extend(["issue", "fix"].iter().filter_map(|k| i[*k].as_str()).map(str::to_string));
         }
         // The selected chart's data (Edit Data's grid): document content.
-        if let Some(c) = wordcraft_engine::cmd::chart::selected_chart(&app.session) {
+        if let Some(c) = werdenstekst_engine::cmd::chart::selected_chart(&app.session) {
             names.extend(c.categories.iter().cloned());
             names.extend(c.series.iter().map(|s| s.name.clone()));
         }
         // About › Language data: the licences' own titles and texts, and the packs' names,
         // licences and sources (File › Options › Language), as their authors wrote them.
-        for (title, text) in wordcraft_engine::packs::licence_texts() {
+        for (title, text) in werdenstekst_engine::packs::licence_texts() {
             // Drawn texts are compared trimmed, and a licence file ends in a line break.
             let trimmed = text.trim().to_string();
             names.extend([title, text, trimmed]);
         }
-        for p in wordcraft_engine::packs::available() {
+        for p in werdenstekst_engine::packs::available() {
             names.extend([format!("{} · {}", p.name, p.locale), p.source_link().to_string(), p.locale, p.name, p.licence, p.url]);
         }
-        for p in wordcraft_engine::packs::installed() {
+        for p in werdenstekst_engine::packs::installed() {
             names.extend([p.name.clone(), p.licence, format!("{} · {}", p.name, p.locale), p.locale]);
         }
         // Options › Language › Your languages: each row's language tag, and a pack's own name
         // beside it, as the index and the document wrote them.
-        let index = wordcraft_engine::packs::available();
-        for row in wordcraft_engine::packs::your_languages(&app.session) {
+        let index = werdenstekst_engine::packs::available();
+        for row in werdenstekst_engine::packs::your_languages(&app.session) {
             let tag = row.tags.first().cloned().or_else(|| row.pack.as_deref().map(crate::ribbon::tag_for_pack)).unwrap_or_default();
             if let Some(p) = row.pack.as_deref().and_then(|l| index.iter().find(|p| p.locale == l)) {
                 names.insert(format!("{} · {tag}", p.name));
@@ -275,7 +275,7 @@ impl<'a> Exempt<'a> {
         if let Some(form) = &app.spelling_review {
             names.extend(form.content_text());
         }
-        Exempt { body: app.session.doc.plain_text(wordcraft_doc::StoryRef::Body), names, math: math_placeholders }
+        Exempt { body: app.session.doc.plain_text(werdenstekst_doc::StoryRef::Body), names, math: math_placeholders }
     }
 
     /// Whitelists text that is not interface wording: shortcuts and punctuation, status and Read
@@ -311,7 +311,7 @@ impl<'a> Exempt<'a> {
         let initials = plain.chars().count() == 2 && plain.chars().all(|c| c.is_ascii_uppercase());
         // Math tiles fall back to UnicodeMath syntax while their preview loads. These are
         // language-independent commands, and only names in the real symbol table qualify.
-        let math_symbol = plain.strip_prefix('\\').is_some_and(|name| wordcraft_doc::math_symbols::symbol(name).is_some());
+        let math_symbol = plain.strip_prefix('\\').is_some_and(|name| werdenstekst_doc::math_symbols::symbol(name).is_some());
         icon_lettering // drawn inside icons
             || initials // the account button
             || math_symbol
@@ -327,7 +327,7 @@ impl<'a> Exempt<'a> {
             || plain.starts_with('@') // contributor handles
             || plain.starts_with("Style") || plain.starts_with("Table Style ") // a new style's default name
             || plain.contains('┬') || plain.contains('\u{2061}') // equation input (UnicodeMath), drawn as math
-            || matches!(plain, "WordCraft" | "WordCraft User" | "Discord" | "https://" | "auto" | "I. II. III." | "i. ii. iii." | "I, II, III, …" | "i, ii, iii, …")
+            || matches!(plain, "Werdens Tekst" | "Werdens Tekst User" | "Discord" | "https://" | "auto" | "I. II. III." | "i. ii. iii." | "I, II, III, …" | "i, ii, iii, …")
             || plain == "CONFIDENTIAL" // the watermark dialog's text: document content, kept as typed
             || plain == "Figure 1" // the caption dialog's sample: the label goes into the document as is
             || clock_text(plain) // the Date and Time preview: formatted from the clock
@@ -384,13 +384,13 @@ fn runtime_data_is_exempt_and_wording_is_not() {
     let mut app = fresh_app(&ctx);
     let none = std::collections::HashSet::new();
     let exempt = Exempt::new(&app, &none);
-    let now = wordcraft_engine::cmd::now_unix();
-    let offset = wordcraft_engine::cmd::local_offset_secs(now);
+    let now = werdenstekst_engine::cmd::now_unix();
+    let offset = werdenstekst_engine::cmd::local_offset_secs(now);
     for picture in ["M/d/yyyy h:mm:ss am/pm", "h:mm:ss am/pm", "dddd, MMMM d, yyyy"] {
-        let drawn = wordcraft_engine::cmd::insert::format_date_at_in(picture, None, now, offset);
+        let drawn = werdenstekst_engine::cmd::insert::format_date_at_in(picture, None, now, offset);
         assert!(exempt.allows(&app, &drawn), "{drawn:?} is the clock");
     }
-    assert!(exempt.allows(&app, "https://github.com/storytold/wordcraft/releases"));
+    assert!(exempt.allows(&app, "https://github.com/Theberas04/werdens-tekst/releases"));
     assert!(!exempt.allows(&app, "Download the newest release"), "an unwrapped sentence is reported");
     assert!(exempt.allows(&app, "egui PERF WARNING: request_discard has been called 3 frames in a row"));
     assert!(!exempt.allows(&app, "Performance warnings should be translated"));
@@ -443,7 +443,7 @@ fn untranslated_interface_text() {
         let drawn = frame(&ctx, &mut app);
         record(&app, &format!("File › {page}"), drawn);
     }
-    for pane in wordcraft_engine::cmd::options::PANES {
+    for pane in werdenstekst_engine::cmd::options::PANES {
         let _ = app.run("ui.backstage", json!({"value": true, "page": "options", "pane": pane}));
         let drawn = frame(&ctx, &mut app);
         record(&app, &format!("File › Options › {pane}"), drawn);
@@ -587,7 +587,7 @@ fn untranslated_interface_text() {
 /// a command gives for being off (#2678) and the equation gallery's labels (shown in menus the
 /// audit doesn't open one by one). Numbered style names go through a template.
 fn report_catalog_gaps(mut keys: std::collections::BTreeSet<String>) {
-    use wordcraft_engine::math_gallery::{BUILT_INS, STRUCTURES, SYMBOL_SETS};
+    use werdenstekst_engine::math_gallery::{BUILT_INS, STRUCTURES, SYMBOL_SETS};
     if super::CRAFT_I18N.is_empty() {
         eprintln!("missing-translation report skipped: built without craft-i18n (set CRAFT_I18N_DIR to a craft-i18n checkout)");
         return;
@@ -602,8 +602,8 @@ fn report_catalog_gaps(mut keys: std::collections::BTreeSet<String>) {
     keys.extend(disabled_reasons());
     // Reasons the UI itself gives (`widgets.rs::tooltip`), which the engine's checks never reach.
     keys.insert("Open a document first".to_string());
-    for doc in [wordcraft_doc::Document::new(), wordcraft_engine::sample::sample_document()] {
-        let session = wordcraft_engine::Session::new(doc);
+    for doc in [werdenstekst_doc::Document::new(), werdenstekst_engine::sample::sample_document()] {
+        let session = werdenstekst_engine::Session::new(doc);
         for spec in session.registry.all() {
             keys.extend(std::iter::once(spec.label).chain(spec.location.split(" › ")).filter(|s| !s.is_empty()).map(String::from));
             keys.extend((spec.enabled)(&session).map(String::from));

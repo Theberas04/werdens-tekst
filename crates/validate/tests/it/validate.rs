@@ -1,4 +1,4 @@
-//! Integration tests for `wordcraft-validate`, one per contractual rule id. Every negative fixture
+//! Integration tests for `werdenstekst-validate`, one per contractual rule id. Every negative fixture
 //! asserts the rule id **and** the part it is reported against (F11), so a test can never pass on
 //! the right rule reported against the wrong part.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -11,7 +11,7 @@ use crate::common::{
     CT_TEMPLATE_MAIN, CT_WEB_SETTINGS, Doc, add_header, claim_entry_method, content_types_xml, corrupt_entry_data, document_xml, ns, rels_xml,
     replace_all, rich_content_types, utf16_le_with_bom,
 };
-use wordcraft_validate::{Evidence, Finding, Report, Severity, Verdict, validate_bytes, validate_path};
+use werdenstekst_validate::{Evidence, Finding, Report, Severity, Verdict, validate_bytes, validate_path};
 
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const MC_NS: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
@@ -380,7 +380,7 @@ fn ct_dup_default() {
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "CT-DUP-DEFAULT", Some("[Content_Types].xml"));
     assert_eq!(f.severity, Severity::Error);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented);
 }
 
 #[test]
@@ -393,7 +393,7 @@ fn ct_dup_override() {
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "CT-DUP-OVERRIDE", Some("[Content_Types].xml"));
     assert_eq!(f.severity, Severity::Error);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented);
 }
 
 #[test]
@@ -418,7 +418,7 @@ fn xml_doctype_main_part_distinguishes_measured_forms() {
         (internal, "&greeting;", Verdict::Fail, Severity::Error, Evidence::ByConstruction),
         (internal, "hello", Verdict::Fail, Severity::Error, Evidence::ByConstruction),
         (r#"<!DOCTYPE w:document [<!ATTLIST w:document probe CDATA #IMPLIED>]>"#, "hello", Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-        (r#"<!DOCTYPE w:document SYSTEM 'wordcraft-test.dtd'>"#, "hello", Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+        (r#"<!DOCTYPE w:document SYSTEM 'werdenstekst-test.dtd'>"#, "hello", Verdict::Fail, Severity::Error, Evidence::ByConstruction),
         ("<!DOCTYPE\tw:document>", "hello", Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
     ] {
         let body = format!("<w:p><w:r><w:t>{text}</w:t></w:r></w:p>");
@@ -491,7 +491,7 @@ fn xml_doctype_package_relationships_evidence_uses_the_relationships_role() {
     for (declaration, severity, evidence) in [
         (r#"<!DOCTYPE Relationships [<!ENTITY greeting "hello">]>"#, Severity::Error, Evidence::ByConstruction),
         (r#"<!DOCTYPE Relationships [<!ATTLIST Relationship probe CDATA #IMPLIED>]>"#, Severity::Error, Evidence::ByConstruction),
-        ("<!DOCTYPE Relationships SYSTEM 'wordcraft-test.dtd'>", Severity::Error, Evidence::ByConstruction),
+        ("<!DOCTYPE Relationships SYSTEM 'werdenstekst-test.dtd'>", Severity::Error, Evidence::ByConstruction),
         ("<!DOCTYPE Relationships>", Severity::Warning, Evidence::ByConstruction),
     ] {
         let mut doc = Doc::minimal();
@@ -647,7 +647,7 @@ fn xml_doctype_batch1_part_roles_grade_error_observed_in_attlist_and_external() 
     for (part, content_type, root, xml) in cases {
         for (declaration, verdict, severity, evidence) in [
             (format!(r#"<!DOCTYPE {root} [<!ATTLIST {root} probe CDATA #IMPLIED>]>"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-            (format!(r#"<!DOCTYPE {root} SYSTEM "wordcraft-test.dtd">"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+            (format!(r#"<!DOCTYPE {root} SYSTEM "werdenstekst-test.dtd">"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
             (format!("<!DOCTYPE {root}>"), Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
         ] {
             let mut doc = Doc::minimal();
@@ -662,7 +662,7 @@ fn xml_doctype_batch1_part_roles_grade_error_observed_in_attlist_and_external() 
     // Custom XML item part is identified via a customXml relationship target.
     for (declaration, verdict, severity, evidence) in [
         (r#"<!DOCTYPE item [<!ATTLIST item probe CDATA #IMPLIED>]>"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-        (r#"<!DOCTYPE item SYSTEM "wordcraft-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+        (r#"<!DOCTYPE item SYSTEM "werdenstekst-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
         ("<!DOCTYPE item>", Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
     ] {
         let mut doc = Doc::minimal();
@@ -697,7 +697,7 @@ fn xml_doctype_batch2a_part_roles_grade_error_observed_in_attlist_and_external()
     for (part, content_type, root, xml) in cases {
         for (declaration, verdict, severity, evidence) in [
             (format!(r#"<!DOCTYPE {root} [<!ATTLIST {root} probe CDATA #IMPLIED>]>"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-            (format!(r#"<!DOCTYPE {root} SYSTEM "wordcraft-test.dtd">"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+            (format!(r#"<!DOCTYPE {root} SYSTEM "werdenstekst-test.dtd">"#), Verdict::Fail, Severity::Error, Evidence::ByConstruction),
             (format!("<!DOCTYPE {root}>"), Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
         ] {
             let mut doc = Doc::minimal();
@@ -717,7 +717,7 @@ fn xml_doctype_batch2b_diagram_data_grades_error_observed_while_definitions_warn
     let data_ct = "application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml";
     for (declaration, verdict, severity, evidence) in [
         (r#"<!DOCTYPE dgm:dataModel [<!ATTLIST dgm:dataModel probe CDATA #IMPLIED>]>"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-        (r#"<!DOCTYPE dgm:dataModel SYSTEM "wordcraft-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+        (r#"<!DOCTYPE dgm:dataModel SYSTEM "werdenstekst-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
         ("<!DOCTYPE dgm:dataModel>", Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
     ] {
         let mut doc = Doc::minimal();
@@ -738,7 +738,7 @@ fn xml_doctype_batch2b_diagram_data_grades_error_observed_while_definitions_warn
         doc.add_with_override(
             part,
             &format!("application/vnd.openxmlformats-officedocument.drawingml.{kind}+xml"),
-            format!(r#"<!DOCTYPE dgm:{root} SYSTEM "wordcraft-test.dtd"><dgm:{root} xmlns:dgm="{ns}"/>"#),
+            format!(r#"<!DOCTYPE dgm:{root} SYSTEM "werdenstekst-test.dtd"><dgm:{root} xmlns:dgm="{ns}"/>"#),
         );
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Pass, "{part}: {report:?}");
@@ -758,7 +758,7 @@ fn xml_doctype_batch2a_story_owner_rels_grade_error_observed_in_attlist_and_exte
     for (owner, rels_part, owner_ct, owner_xml) in cases {
         for (declaration, verdict, severity, evidence) in [
             (r#"<!DOCTYPE Relationships [<!ATTLIST Relationship probe CDATA #IMPLIED>]>"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
-            (r#"<!DOCTYPE Relationships SYSTEM "wordcraft-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
+            (r#"<!DOCTYPE Relationships SYSTEM "werdenstekst-test.dtd">"#, Verdict::Fail, Severity::Error, Evidence::ByConstruction),
             ("<!DOCTYPE Relationships>", Verdict::Pass, Severity::Warning, Evidence::ByConstruction),
         ] {
             let mut doc = Doc::minimal();
@@ -775,7 +775,7 @@ fn xml_doctype_batch2a_story_owner_rels_grade_error_observed_in_attlist_and_exte
 #[test]
 fn xml_doctype_batch2a_external_rels_grade_error_observed_and_unmoved_cells_hold() {
     const REL_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    let external = r#"<!DOCTYPE Relationships SYSTEM "wordcraft-test.dtd">"#;
+    let external = r#"<!DOCTYPE Relationships SYSTEM "werdenstekst-test.dtd">"#;
     let attlist = r#"<!DOCTYPE Relationships [<!ATTLIST Relationship probe CDATA #IMPLIED>]>"#;
 
     // Package rels (_rels/.rels): external moves to Error/ByConstruction.
@@ -849,7 +849,7 @@ fn xml_doctype_batch2a_external_rels_grade_error_observed_and_unmoved_cells_hold
 fn xml_doctype_ownerless_rels_grade_warning_by_construction() {
     const REL_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     let attlist = r#"<!DOCTYPE Relationships [<!ATTLIST Relationship probe CDATA #IMPLIED>]>"#;
-    let external = r#"<!DOCTYPE Relationships SYSTEM "wordcraft-test.dtd">"#;
+    let external = r#"<!DOCTYPE Relationships SYSTEM "werdenstekst-test.dtd">"#;
 
     // Orphan header Override without a `word/header1.xml` entry must not supply observed owner evidence.
     for declaration in [attlist, external] {
@@ -885,7 +885,7 @@ fn xml_doctype_ownerless_rels_grade_warning_by_construction() {
 #[test]
 fn xml_doctype_ambiguous_rels_owner_grades_warning_by_construction() {
     let attlist = r#"<!DOCTYPE Relationships [<!ATTLIST Relationship probe CDATA #IMPLIED>]>"#;
-    let external = r#"<!DOCTYPE Relationships SYSTEM "wordcraft-test.dtd">"#;
+    let external = r#"<!DOCTYPE Relationships SYSTEM "werdenstekst-test.dtd">"#;
     let header_xml = format!(r#"<w:hdr xmlns:w="{W_NS}"><w:p/></w:hdr>"#);
 
     // Case-colliding header owner entries are not uniquely resolved.
@@ -955,7 +955,7 @@ fn xml_doctype_classificationlabels_external_public_warns_while_system_errors() 
         doc.add_with_override(
             part,
             content_type,
-            format!(r#"<!DOCTYPE clbl:labelList PUBLIC "-//WordCraft//DTD Test//EN" "wordcraft-test.dtd">{xml}"#),
+            format!(r#"<!DOCTYPE clbl:labelList PUBLIC "-//Werdens Tekst//DTD Test//EN" "werdenstekst-test.dtd">{xml}"#),
         );
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Pass, "{part} PUBLIC: {report:?}");
@@ -966,7 +966,7 @@ fn xml_doctype_classificationlabels_external_public_warns_while_system_errors() 
     // Batch 2a (#7735, 2026-11-28): SYSTEM is refused on Word for the web.
     {
         let mut doc = Doc::minimal();
-        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE clbl:labelList SYSTEM "wordcraft-test.dtd">{xml}"#));
+        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE clbl:labelList SYSTEM "werdenstekst-test.dtd">{xml}"#));
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Fail, "{part} SYSTEM: {report:?}");
         let finding = assert_finding(&report, "XML-DOCTYPE", Some(part));
@@ -986,7 +986,7 @@ fn xml_doctype_webextension_external_public_warns_while_system_errors() {
         doc.add_with_override(
             part,
             content_type,
-            format!(r#"<!DOCTYPE we:webextension PUBLIC "-//WordCraft//DTD Test//EN" "wordcraft-test.dtd">{xml}"#),
+            format!(r#"<!DOCTYPE we:webextension PUBLIC "-//Werdens Tekst//DTD Test//EN" "werdenstekst-test.dtd">{xml}"#),
         );
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Pass, "{part} PUBLIC: {report:?}");
@@ -997,7 +997,7 @@ fn xml_doctype_webextension_external_public_warns_while_system_errors() {
     // Batch 2a (#7735, 2026-11-28): SYSTEM is refused on Word for the web.
     {
         let mut doc = Doc::minimal();
-        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE we:webextension SYSTEM "wordcraft-test.dtd">{xml}"#));
+        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE we:webextension SYSTEM "werdenstekst-test.dtd">{xml}"#));
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Fail, "{part} SYSTEM: {report:?}");
         let finding = assert_finding(&report, "XML-DOCTYPE", Some(part));
@@ -1008,7 +1008,7 @@ fn xml_doctype_webextension_external_public_warns_while_system_errors() {
 #[test]
 fn xml_doctype_other_promoted_external_public_cells_grade_error_observed() {
     const REL_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    let rels_public = r#"<!DOCTYPE Relationships PUBLIC "-//WordCraft//DTD Test//EN" "wordcraft-test.dtd">"#;
+    let rels_public = r#"<!DOCTYPE Relationships PUBLIC "-//Werdens Tekst//DTD Test//EN" "werdenstekst-test.dtd">"#;
 
     // Other promoted part roles retain Error/ByConstruction under PUBLIC syntax (batch 3).
     for (part, content_type, root, xml) in [
@@ -1022,7 +1022,7 @@ fn xml_doctype_other_promoted_external_public_cells_grade_error_observed() {
         ),
     ] {
         let mut doc = Doc::minimal();
-        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE {root} PUBLIC "-//WordCraft//DTD Test//EN" "wordcraft-test.dtd">{xml}"#));
+        doc.add_with_override(part, content_type, format!(r#"<!DOCTYPE {root} PUBLIC "-//Werdens Tekst//DTD Test//EN" "werdenstekst-test.dtd">{xml}"#));
         let report = validate(&doc);
         assert_eq!(report.verdict, Verdict::Fail, "{part} PUBLIC: {report:?}");
         let finding = assert_finding(&report, "XML-DOCTYPE", Some(part));
@@ -1151,7 +1151,7 @@ fn xml_malformed_unreferenced_is_a_warning_and_verdict_stays_pass() {
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "XML-MALFORMED", Some("word/junk.xml"));
     assert_eq!(f.severity, Severity::Warning);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::Observed);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::Observed);
 }
 
 #[test]
@@ -1331,7 +1331,7 @@ fn rel_ref_missing() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "REL-REF-MISSING", Some("word/document.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::Inferred);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::Inferred);
 }
 
 #[test]
@@ -1388,7 +1388,7 @@ fn ct_mismatch_glossary_part_typed_as_main_fires_dup_main() {
     let f = assert_finding(&report, "CT-MISMATCH", Some("word/glossary.xml"));
     assert_eq!(
         f.evidence,
-        wordcraft_validate::Evidence::ByConstruction,
+        werdenstekst_validate::Evidence::ByConstruction,
         "the glossary pairing has structural evidence pending a complete attestation"
     );
     assert_finding(&report, "CT-DUP-MAIN", Some("word/glossary.xml"));
@@ -1443,7 +1443,7 @@ fn ct_mismatch_comments_ids_typed_as_comments_extended() {
     let f = assert_finding(&report, "CT-MISMATCH", Some("word/commentsIds.xml"));
     assert_eq!(
         f.evidence,
-        wordcraft_validate::Evidence::ByConstruction,
+        werdenstekst_validate::Evidence::ByConstruction,
         "the commentsIds pairing has structural evidence pending a complete attestation"
     );
 }
@@ -1464,7 +1464,7 @@ fn ct_mismatch_comments_extended_typed_as_comments() {
     let f = assert_finding(&report, "CT-MISMATCH", Some("word/commentsExtended.xml"));
     assert_eq!(
         f.evidence,
-        wordcraft_validate::Evidence::ByConstruction,
+        werdenstekst_validate::Evidence::ByConstruction,
         "the commentsExtended pairing has structural evidence pending a complete attestation"
     );
 }
@@ -1480,7 +1480,7 @@ fn ct_mismatch_people_typed_as_xml() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "CT-MISMATCH", Some("word/people.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::ByConstruction, "the people pairing has structural evidence pending a complete attestation");
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::ByConstruction, "the people pairing has structural evidence pending a complete attestation");
 }
 
 /// An inert second main-typed part produces coverage under a uniquely selected main.
@@ -1717,7 +1717,7 @@ fn ct_mismatch_glossary_owned_header_typed_as_xml() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "CT-MISMATCH", Some("word/headerGloss.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented, "the header row is the Part 1 catalogue, not an oracle observation");
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented, "the header row is the Part 1 catalogue, not an oracle observation");
 }
 
 /// A footer relationship owned by the glossary document targets a part typed with the settings
@@ -1849,7 +1849,7 @@ fn id_comment_dup() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "ID-COMMENT-DUP", Some("word/comments.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::ByConstruction);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::ByConstruction);
 }
 
 #[test]
@@ -1904,7 +1904,7 @@ fn bookmark_unpaired_in_comments() {
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "BOOKMARK-UNPAIRED", Some("word/comments.xml"));
     assert_eq!(f.severity, Severity::Warning);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::Inferred);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::Inferred);
 }
 
 #[test]
@@ -1942,7 +1942,7 @@ fn note_dup() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "NOTE-DUP", Some("word/footnotes.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented);
 }
 
 #[test]
@@ -2176,7 +2176,7 @@ fn commentex_link() {
     let report = validate(&d);
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "COMMENTEX-LINK", Some("word/commentsExtended.xml"));
-    assert!(f.evidence == wordcraft_validate::Evidence::Inferred);
+    assert!(f.evidence == werdenstekst_validate::Evidence::Inferred);
     assert!(report.checks_run.contains(&"COMMENTEX-LINK"), "the rule runs when commentsExtended.xml exists");
 }
 
@@ -2286,7 +2286,7 @@ fn struct_end_p_cell_ending_in_nested_table() {
     let report = validate(&d);
     let finding = assert_finding(&report, "STRUCT-END-P", Some("word/document.xml"));
     assert_eq!(finding.severity, Severity::Error);
-    assert_eq!(finding.evidence, wordcraft_validate::Evidence::ByConstruction);
+    assert_eq!(finding.evidence, werdenstekst_validate::Evidence::ByConstruction);
     assert_eq!(report.findings.len(), 1);
     assert!(!has(&report, "STRUCT-TC-NO-P"));
 
@@ -2717,7 +2717,7 @@ fn comment_range_unpaired_start_in_main() {
     let report = validate(&d);
     let f = assert_finding(&report, "COMMENT-RANGE-UNPAIRED", Some("word/document.xml"));
     assert_eq!(f.severity, Severity::Warning, "{:?}", report.findings);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented);
     assert_eq!(report.findings.iter().filter(|f| f.rule == "COMMENT-RANGE-UNPAIRED").count(), 1, "{:?}", report.findings);
 }
 
@@ -2879,7 +2879,7 @@ fn paraid_dup_in_one_part() {
     let report = validate(&d);
     let f = assert_finding(&report, "PARAID-DUP", Some("word/document.xml"));
     assert_eq!(f.severity, Severity::Warning, "{:?}", report.findings);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::MsDocumented);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::MsDocumented);
     assert_eq!(report.findings.iter().filter(|f| f.rule == "PARAID-DUP").count(), 1, "{:?}", report.findings);
 }
 
@@ -3371,7 +3371,7 @@ fn header_source_present_fires() {
     let d = settings_doc(r#"<w:mailMerge><w:mainDocumentType w:val="formLetters"/><w:headerSource r:id="rId1"/></w:mailMerge>"#);
     let report = validate(&d);
     let f = assert_finding(&report, "HEADERSOURCE-PRESENT", Some("word/settings.xml"));
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::ByConstruction);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::ByConstruction);
 }
 
 /// A mailMerge without headerSource is clean, and a headerSource
@@ -3895,7 +3895,7 @@ fn unused_media_magic_warns() {
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
     assert_eq!(f.severity, Severity::Warning);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::Inferred);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::Inferred);
 }
 
 #[test]
@@ -3919,7 +3919,7 @@ fn media_magic_calibration_retains_the_picture_error() {
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/image1.png"));
     assert_eq!(f.severity, Severity::Error);
-    assert_eq!(f.evidence, wordcraft_validate::Evidence::Inferred);
+    assert_eq!(f.evidence, werdenstekst_validate::Evidence::Inferred);
     assert!(has(&report, "NOTE-PR-LISTING"));
 }
 
@@ -3939,7 +3939,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&drawn_jpg);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.jpg"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::Inferred));
 
     // Unused JPEG keeps Warning severity with an Inferred stamp.
     let mut unused_jpg = Doc::minimal();
@@ -3951,7 +3951,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&unused_jpg);
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.jpg"));
-    assert_eq!((f.severity, f.evidence), (Severity::Warning, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Warning, werdenstekst_validate::Evidence::Inferred));
 
     // Drawn PNG-declared arbitrary opaque binary (Astra review fixture) keeps Error severity with
     // Inferred evidence.
@@ -3965,7 +3965,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&drawn_opaque);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::Inferred));
 
     // Drawn PNG-declared fall-through non-stub JPEG (JFIF header + malformed scan data, not a bare
     // signature stub) keeps Error severity with Inferred evidence.
@@ -3982,7 +3982,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&drawn_bad_jpeg);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::Inferred));
 
     // Positively drawn PNG-declared plain-text payload retains Error severity with Inferred evidence
     // until drawing target selection is one predicate over resolved relationship state.
@@ -3996,7 +3996,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&drawn_text_png);
     assert_eq!(report.verdict, Verdict::Fail);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::Inferred));
 
     // Unused PNG-declared complete valid GIF keeps Warning severity with Inferred evidence.
     let valid_gif = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;";
@@ -4009,7 +4009,7 @@ fn media_magic_splits_probed_png_from_unprobed_expected_kinds() {
     let report = validate(&unused_gif_png);
     assert_eq!(report.verdict, Verdict::Pass);
     let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-    assert_eq!((f.severity, f.evidence), (Severity::Warning, wordcraft_validate::Evidence::Inferred));
+    assert_eq!((f.severity, f.evidence), (Severity::Warning, werdenstekst_validate::Evidence::Inferred));
 }
 
 #[test]
@@ -4054,7 +4054,7 @@ fn media_magic_remains_inferred_across_reference_and_manifest_cases() {
     {
         let report = build("image/png", drawn_body, image_rel, payload);
         let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-        assert_eq!((f.severity, f.evidence), (want_sev, wordcraft_validate::Evidence::Inferred), "{name}: {report:?}");
+        assert_eq!((f.severity, f.evidence), (want_sev, werdenstekst_validate::Evidence::Inferred), "{name}: {report:?}");
     }
 
     // Hyperlink-only references (no drawing) keep their severity with Inferred evidence.
@@ -4067,7 +4067,7 @@ fn media_magic_remains_inferred_across_reference_and_manifest_cases() {
     ] {
         let report = build("image/png", hyperlink_body, rel, payload);
         let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-        assert_eq!((f.severity, f.evidence), (want_sev, wordcraft_validate::Evidence::Inferred), "{name}: {report:?}");
+        assert_eq!((f.severity, f.evidence), (want_sev, werdenstekst_validate::Evidence::Inferred), "{name}: {report:?}");
     }
 
     // Incomplete reference discovery (unrecognized r:other attr, no drawing) keeps severity with Inferred.
@@ -4078,7 +4078,7 @@ fn media_magic_remains_inferred_across_reference_and_manifest_cases() {
     ] {
         let report = build("image/png", unknown_ref_body, image_rel, payload);
         let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-        assert_eq!((f.severity, f.evidence), (want_sev, wordcraft_validate::Evidence::Inferred), "{name}: {report:?}");
+        assert_eq!((f.severity, f.evidence), (want_sev, werdenstekst_validate::Evidence::Inferred), "{name}: {report:?}");
     }
 
     // The recognized `.png` extension selects PNG signature checking under both `image/jpeg` and
@@ -4092,7 +4092,7 @@ fn media_magic_remains_inferred_across_reference_and_manifest_cases() {
         ] {
             let report = build(ct, drawn_body, image_rel, payload);
             let f = assert_finding(&report, "MEDIA-MAGIC", Some("word/media/pic.png"));
-            assert_eq!((f.severity, f.evidence), (want_sev, wordcraft_validate::Evidence::Inferred), "{ct}/{name}: {report:?}");
+            assert_eq!((f.severity, f.evidence), (want_sev, werdenstekst_validate::Evidence::Inferred), "{ct}/{name}: {report:?}");
         }
     }
 }
@@ -4806,13 +4806,13 @@ fn renamed_item_props_part_gets_schema_note() {
 
 #[test]
 fn corpus_hook() {
-    let Ok(dir) = std::env::var("WORDCRAFT_VALIDATE_CORPUS") else {
+    let Ok(dir) = std::env::var("WERDENSTEKST_VALIDATE_CORPUS") else {
         return;
     };
-    let files = docx_files(Path::new(&dir)).expect("WORDCRAFT_VALIDATE_CORPUS directory is readable");
+    let files = docx_files(Path::new(&dir)).expect("WERDENSTEKST_VALIDATE_CORPUS directory is readable");
     assert!(
         !files.is_empty(),
-        "WORDCRAFT_VALIDATE_CORPUS is set to {dir} but it contains no .docx files; an empty configured corpus is a broken gate"
+        "WERDENSTEKST_VALIDATE_CORPUS is set to {dir} but it contains no .docx files; an empty configured corpus is a broken gate"
     );
     let mut checked = 0;
     for path in files {
@@ -4821,7 +4821,7 @@ fn corpus_hook() {
         assert_ne!(report.verdict, Verdict::Incomplete, "{} was not fully checked: {:?}", path.display(), report.coverage_notes);
         checked += 1;
     }
-    eprintln!("wordcraft-validate corpus: {checked} documents, no Corrupt/Error findings");
+    eprintln!("werdenstekst-validate corpus: {checked} documents, no Corrupt/Error findings");
 }
 
 #[test]
@@ -7049,15 +7049,15 @@ fn doctype_overlapping_header_at_diagram_layout_path_preserves_form_precedence()
     let ct = content_types_xml(&[], &[("/word/diagrams/layout1.xml", "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml")]);
 
     for (doctype, want_verdict, want_sev, want_ev, want_suffix) in [
-        (r#"<!DOCTYPE w:hdr SYSTEM "urn:astra:test">"#, Verdict::Fail, Severity::Error, wordcraft_validate::Evidence::ByConstruction, true),
+        (r#"<!DOCTYPE w:hdr SYSTEM "urn:astra:test">"#, Verdict::Fail, Severity::Error, werdenstekst_validate::Evidence::ByConstruction, true),
         (
             r#"<!DOCTYPE w:hdr PUBLIC "-//Review//DTD Example//EN" "urn:astra:test">"#,
             Verdict::Fail,
             Severity::Error,
-            wordcraft_validate::Evidence::ByConstruction,
+            werdenstekst_validate::Evidence::ByConstruction,
             true,
         ),
-        (r#"<!DOCTYPE w:hdr [<!ENTITY unused "x">]>"#, Verdict::Pass, Severity::Warning, wordcraft_validate::Evidence::ByConstruction, false),
+        (r#"<!DOCTYPE w:hdr [<!ENTITY unused "x">]>"#, Verdict::Pass, Severity::Warning, werdenstekst_validate::Evidence::ByConstruction, false),
     ] {
         let mut d = Doc::minimal();
         d.set("[Content_Types].xml", ct.clone());
@@ -7092,13 +7092,13 @@ fn doctype_overlapping_customxml_and_tolerated_roles_preserve_form_precedence() 
     );
     let report = validate(&label_pub);
     let f = assert_finding(&report, "XML-DOCTYPE", Some("docMetadata/LabelInfo.xml"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::ByConstruction));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::ByConstruction));
 
     // XHTML altChunk + customXml target: External PUBLIC keeps altChunk tolerance (Warning/ByConstruction),
     // while InternalEntity falls through to customXml adverse (Error/ByConstruction).
     for (doctype, want_sev, want_ev) in [
-        (r#"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "urn:test">"#, Severity::Warning, wordcraft_validate::Evidence::ByConstruction),
-        (r#"<!DOCTYPE html [<!ENTITY unused "x">]>"#, Severity::Error, wordcraft_validate::Evidence::ByConstruction),
+        (r#"<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "urn:test">"#, Severity::Warning, werdenstekst_validate::Evidence::ByConstruction),
+        (r#"<!DOCTYPE html [<!ENTITY unused "x">]>"#, Severity::Error, werdenstekst_validate::Evidence::ByConstruction),
     ] {
         let mut alt = Doc::minimal();
         alt.set("[Content_Types].xml", content_types_xml(&[], &[("/word/chunk.xhtml", "application/xhtml+xml")]));
@@ -7130,7 +7130,7 @@ fn doctype_overlapping_customxml_and_tolerated_roles_preserve_form_precedence() 
     );
     let report = validate(&doc_rels);
     let f = assert_finding(&report, "XML-DOCTYPE", Some("word/_rels/document.xml.rels"));
-    assert_eq!((f.severity, f.evidence), (Severity::Error, wordcraft_validate::Evidence::ByConstruction));
+    assert_eq!((f.severity, f.evidence), (Severity::Error, werdenstekst_validate::Evidence::ByConstruction));
 }
 
 /// Generate an original in-memory WordprocessingML fixture with optional compatibility wrapping.

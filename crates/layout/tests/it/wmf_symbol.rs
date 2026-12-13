@@ -1,12 +1,12 @@
 //! Original synthetic WMF records, constructed from the public MS-WMF record layout.
 
-use wordcraft_doc::Document;
-use wordcraft_doc::para::InlineObject;
-use wordcraft_fonts::{FontDb, shape};
-use wordcraft_layout::display::DisplayOptions;
-use wordcraft_layout::{LayoutCache, LayoutOptions, layout, layout_metafile_text, metafile_text_run};
+use werdenstekst_doc::Document;
+use werdenstekst_doc::para::InlineObject;
+use werdenstekst_fonts::{FontDb, shape};
+use werdenstekst_layout::display::DisplayOptions;
+use werdenstekst_layout::{LayoutCache, LayoutOptions, layout, layout_metafile_text, metafile_text_run};
 
-fn single_face_run(t: &craft_metafile::Text) -> (wordcraft_fonts::FaceRef, Vec<wordcraft_fonts::ShapedGlyph>) {
+fn single_face_run(t: &craft_metafile::Text) -> (werdenstekst_fonts::FaceRef, Vec<werdenstekst_fonts::ShapedGlyph>) {
     let run = metafile_text_run(t);
     assert!(run.spans.iter().all(|span| span.face.id() == run.face.id()), "this control uses one face");
     (run.face, run.glyphs().map(|(_, glyph)| *glyph).collect())
@@ -16,12 +16,12 @@ fn fixed_fonts() {
     assert!(FontDb::init_test_fonts(), "this integration process must initialize the pinned fonts first");
 }
 
-fn missing_after_placements(bytes: Vec<u8>, copies: usize) -> wordcraft_layout::MissingGlyphs {
+fn missing_after_placements(bytes: Vec<u8>, copies: usize) -> werdenstekst_layout::MissingGlyphs {
     let mut doc = Document::new();
     let media = doc.add_media(bytes, "wmf");
     doc.body.clear();
     for _ in 0..copies {
-        let mut paragraph = wordcraft_doc::Paragraph::new();
+        let mut paragraph = werdenstekst_doc::Paragraph::new();
         paragraph
             .insert_object(
                 0,
@@ -38,7 +38,7 @@ fn missing_after_placements(bytes: Vec<u8>, copies: usize) -> wordcraft_layout::
                 &Default::default(),
             )
             .unwrap();
-        doc.body.push(wordcraft_doc::para_block(paragraph));
+        doc.body.push(werdenstekst_doc::para_block(paragraph));
     }
     let laid = layout(&doc, &mut LayoutCache::new(), &LayoutOptions::default());
     laid.missing_glyphs(&doc, &DisplayOptions::default(), None)
@@ -143,11 +143,11 @@ fn text(bytes: &[u8]) -> craft_metafile::Text {
 #[test]
 fn symbol_codes_shape_as_their_unicode_equivalents_without_symbol_installed() {
     fixed_fonts();
-    assert!(wordcraft_fonts::word::resolve("Symbol", false, false).substituted);
+    assert!(werdenstekst_fonts::word::resolve("Symbol", false, false).substituted);
     let t = text(&wmf("Symbol", 2, &[0xE5, 0xB4, 0x3D, 0x74], &[30, 20, 15, 25]));
     assert_eq!(t.text, "\u{F0E5}\u{F0B4}\u{F03D}\u{F074}");
     let (face, actual) = single_face_run(&t);
-    let expected = shape(&face, &t.text, &[], |c| wordcraft_doc::symbol_fonts::symbol_char("Symbol", c).unwrap_or(c));
+    let expected = shape(&face, &t.text, &[], |c| werdenstekst_doc::symbol_fonts::symbol_char("Symbol", c).unwrap_or(c));
     assert!(expected.iter().all(|g| g.gid != 0), "the chosen fallback must cover the equation symbols");
     assert_eq!(actual, expected, "WMF output must shape the Symbol encoding, not unrelated private-use characters");
     assert_eq!(actual.iter().map(|g| g.cluster).collect::<Vec<_>>(), t.text.char_indices().map(|(i, _)| i).collect::<Vec<_>>());
@@ -164,7 +164,7 @@ fn symbol_codes_shape_as_their_unicode_equivalents_without_symbol_installed() {
 fn symbol_parenthesis_pieces_have_standard_unicode_equivalents() {
     for (code, unicode) in [(0xE6, '\u{239B}'), (0xE7, '\u{239C}'), (0xE8, '\u{239D}'), (0xF6, '\u{239E}'), (0xF7, '\u{239F}'), (0xF8, '\u{23A0}')] {
         let private = char::from_u32(0xF000 + code).unwrap();
-        assert_eq!(wordcraft_doc::symbol_fonts::symbol_char("Symbol", private), Some(unicode));
+        assert_eq!(werdenstekst_doc::symbol_fonts::symbol_char("Symbol", private), Some(unicode));
     }
 }
 
@@ -172,13 +172,13 @@ fn symbol_parenthesis_pieces_have_standard_unicode_equivalents() {
 fn symbol_parenthesis_pieces_choose_a_covering_fallback_face() {
     fixed_fonts();
     let pieces = ['\u{239B}', '\u{239C}', '\u{239D}', '\u{239E}', '\u{239F}', '\u{23A0}'];
-    let requested = wordcraft_fonts::word::resolve("Symbol", false, false).face;
+    let requested = werdenstekst_fonts::word::resolve("Symbol", false, false).face;
     assert!(pieces.iter().any(|c| !requested.covers(*c)), "the pinned fixture must exercise missing coverage in the initial substitute");
     let t = text(&wmf("Symbol", 2, &[0xE6, 0xE7, 0xE8, 0xF6, 0xF7, 0xF8], &[14; 6]));
     let (face, actual) = single_face_run(&t);
     assert!(pieces.iter().all(|c| face.covers(*c)), "one fallback face must draw all parenthesis pieces");
     assert!(actual.iter().all(|g| g.gid != 0), "parenthesis pieces must draw actual glyphs");
-    let expected = shape(&face, &t.text, &[], |c| wordcraft_doc::symbol_fonts::symbol_char("Symbol", c).unwrap_or(c));
+    let expected = shape(&face, &t.text, &[], |c| werdenstekst_doc::symbol_fonts::symbol_char("Symbol", c).unwrap_or(c));
     assert_eq!(actual, expected);
     assert_eq!(actual.iter().map(|g| g.cluster).collect::<Vec<_>>(), t.text.char_indices().map(|(i, _)| i).collect::<Vec<_>>());
 }
@@ -193,7 +193,7 @@ fn a_named_symbol_faces_raw_glyph_survives_uncovered_and_unmapped_codes() {
     assert_ne!(unicode, 0);
     assert_ne!(raw, unicode, "the fixture must distinguish the font's own encoding from Unicode");
     assert_eq!(db.add_font(named_symbol_fixture(raw, unicode)), 1);
-    let resolved = wordcraft_fonts::word::resolve("Symbol (PCL6)", false, false);
+    let resolved = werdenstekst_fonts::word::resolve("Symbol (PCL6)", false, false);
     assert!(!resolved.substituted);
     assert_eq!(resolved.face.glyph_for('\u{F0E5}'), raw);
     assert_eq!(resolved.face.glyph_for('∑'), unicode);
@@ -201,7 +201,7 @@ fn a_named_symbol_faces_raw_glyph_survives_uncovered_and_unmapped_codes() {
     assert!(!resolved.face.covers('\u{239B}'), "the named fixture must need another face for the piece");
     let fallback = db.fallback_for_run(&['\u{239B}'], resolved.face.id(), false, false).expect("a covering parenthesis-piece face");
     let piece = fallback.glyph_for('\u{239B}');
-    let fallback = wordcraft_fonts::FaceRef::of(&fallback);
+    let fallback = werdenstekst_fonts::FaceRef::of(&fallback);
     assert_ne!(piece, 0);
     assert_ne!(resolved.face.upem, fallback.upem, "the fixture must exercise mixed font units");
     let cases = [
@@ -266,7 +266,7 @@ fn an_unmapped_symbol_code_does_not_hide_supported_parenthesis_pieces() {
     let (face, shaped) = single_face_run(&t);
     let mut doc = Document::new();
     let media = doc.add_media(bytes, "wmf");
-    let mut paragraph = wordcraft_doc::Paragraph::new();
+    let mut paragraph = werdenstekst_doc::Paragraph::new();
     paragraph
         .insert_object(
             0,
@@ -283,7 +283,7 @@ fn an_unmapped_symbol_code_does_not_hide_supported_parenthesis_pieces() {
             &Default::default(),
         )
         .unwrap();
-    doc.body = vec![wordcraft_doc::para_block(paragraph)];
+    doc.body = vec![werdenstekst_doc::para_block(paragraph)];
     let laid = layout(&doc, &mut LayoutCache::new(), &LayoutOptions::default());
     let missing = laid.missing_glyphs(&doc, &DisplayOptions::default(), None);
     assert_eq!(missing.chars, vec![('\u{F080}', 1)], "only the unmapped code may be missing");
@@ -325,7 +325,7 @@ fn strict_missing_glyph_detection_checks_wmf_text_that_is_actually_drawn() {
     fixed_fonts();
     let mut doc = Document::new();
     let media = doc.add_media(wmf("Symbol", 2, &[0x80], &[]), "wmf");
-    let mut paragraph = wordcraft_doc::Paragraph::new();
+    let mut paragraph = werdenstekst_doc::Paragraph::new();
     paragraph
         .insert_object(
             0,
@@ -342,7 +342,7 @@ fn strict_missing_glyph_detection_checks_wmf_text_that_is_actually_drawn() {
             &Default::default(),
         )
         .unwrap();
-    doc.body = vec![wordcraft_doc::para_block(paragraph)];
+    doc.body = vec![werdenstekst_doc::para_block(paragraph)];
     let laid = layout(&doc, &mut LayoutCache::new(), &LayoutOptions::default());
     let missing = laid.missing_glyphs(&doc, &DisplayOptions::default(), None);
     assert_eq!(missing.chars, vec![('\u{F080}', 1)], "an unmapped Symbol code must not silently pass strict export");

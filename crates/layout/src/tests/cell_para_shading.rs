@@ -2,9 +2,9 @@
 //! own fill does not show beside it.
 
 use crate::{Arc, Block, Document, LayoutCache, LayoutOptions, Placed, layout};
-use wordcraft_doc::props::{CharProps, Highlight, Rgb};
-use wordcraft_doc::{Paragraph, Table};
-use wordcraft_geom::Rect;
+use werdenstekst_doc::props::{CharProps, Highlight, Rgb};
+use werdenstekst_doc::{Paragraph, Table};
+use werdenstekst_geom::Rect;
 
 const CELL: Rgb = Rgb(0xFF, 0, 0);
 const PARA: Rgb = Rgb(0xBF, 0xBF, 0xBF);
@@ -22,7 +22,7 @@ fn page_fills_with_margin(p: Paragraph, margin: f32) -> Vec<(Rgb, Rect)> {
     t.props.cell_margins = Some([0.0, margin, 0.0, margin]);
     let cell = &mut t.rows[0].cells[0];
     cell.props.shading = Some(CELL);
-    cell.blocks = vec![wordcraft_doc::para_block(p)];
+    cell.blocks = vec![werdenstekst_doc::para_block(p)];
     d.body.push(Arc::new(Block::Table(t)));
     let l = layout(&d, &mut LayoutCache::new(), &LayoutOptions::default());
     l.pages[0].items.iter().filter_map(|i| if let Placed::Fill { rect, color } = i { Some((*color, *rect)) } else { None }).collect()
@@ -82,7 +82,7 @@ fn unshaded_paragraph_with_a_highlight_adds_no_fill_over_the_cell_margins() {
 
 #[test]
 fn bordered_paragraph_shading_stays_within_its_borders() {
-    use wordcraft_doc::props::{Border, Borders};
+    use werdenstekst_doc::props::{Border, Borders};
     let side = Some(Border { space: 1.0, ..Border::single(0.5) });
     let mut p = Paragraph::with_text("Header", Default::default());
     p.props.shading = Some(PARA);
@@ -123,7 +123,7 @@ fn rtl_paragraph_shading_stops_at_its_start_indent_on_the_right() {
 
 #[test]
 fn rtl_bordered_paragraph_shading_stays_within_its_borders() {
-    use wordcraft_doc::props::{Border, Borders};
+    use werdenstekst_doc::props::{Border, Borders};
     let side = Some(Border { space: 1.0, ..Border::single(0.5) });
     let mut p = rtl_para(0.0);
     p.props.borders = Some(Borders { top: side, left: side, bottom: side, right: side, ..Default::default() });

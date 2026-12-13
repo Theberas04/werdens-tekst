@@ -1,11 +1,11 @@
 use super::{run, table_from, table_texts};
 use serde_json::json;
-use wordcraft_doc::{Block, StoryRef};
+use werdenstekst_doc::{Block, StoryRef};
 
 /// #5535: sorting individual rows must not detach vertical-merge continuations from their start.
 #[test]
 fn table_sort_refuses_vertical_merges_without_changing_history() {
-    use wordcraft_doc::props::VMerge;
+    use werdenstekst_doc::props::VMerge;
     for params in [
         json!({}),
         json!({"column": 0, "header": false}),
@@ -14,7 +14,7 @@ fn table_sort_refuses_vertical_merges_without_changing_history() {
         json!({"column": 1, "header": false, "descending": true}),
     ] {
         let mut s = table_from("Anchor\tZulu\n\tAlpha\nSeparate\tMiddle");
-        let t = s.doc.table_mut(StoryRef::Body, &wordcraft_doc::Path(vec![0])).unwrap();
+        let t = s.doc.table_mut(StoryRef::Body, &werdenstekst_doc::Path(vec![0])).unwrap();
         t.rows[0].cells[0].props.vmerge = VMerge::Restart;
         t.rows[1].cells[0].props.vmerge = VMerge::Continue;
         run(&mut s, "select.text", json!({"text": "Zulu"}));
@@ -36,10 +36,10 @@ fn table_sort_refuses_vertical_merges_without_changing_history() {
 
 #[test]
 fn a_refused_sort_does_not_turn_on_tracking_in_a_protected_document() {
-    use wordcraft_doc::props::VMerge;
+    use werdenstekst_doc::props::VMerge;
 
     let mut s = table_from("Anchor\tZulu\n\tAlpha");
-    let table = s.doc.table_mut(StoryRef::Body, &wordcraft_doc::Path(vec![0])).unwrap();
+    let table = s.doc.table_mut(StoryRef::Body, &werdenstekst_doc::Path(vec![0])).unwrap();
     table.rows[0].cells[0].props.vmerge = VMerge::Restart;
     table.rows[1].cells[0].props.vmerge = VMerge::Continue;
     run(&mut s, "select.text", json!({"text": "Zulu"}));
@@ -59,11 +59,11 @@ fn a_refused_sort_does_not_turn_on_tracking_in_a_protected_document() {
 /// table's own merges move safely with their containing row.
 #[test]
 fn table_sort_keeps_horizontal_and_nested_merges() {
-    use wordcraft_doc::props::VMerge;
+    use werdenstekst_doc::props::VMerge;
     for horizontal in [false, true] {
         let mut s = table_from("Charlie\nAlpha\nBravo");
         if horizontal {
-            let t = s.doc.table_mut(StoryRef::Body, &wordcraft_doc::Path(vec![0])).unwrap();
+            let t = s.doc.table_mut(StoryRef::Body, &werdenstekst_doc::Path(vec![0])).unwrap();
             t.grid = vec![100.0, 100.0];
             for row in &mut t.rows {
                 row.cells[0].props.span = 2;
@@ -78,13 +78,13 @@ fn table_sort_keeps_horizontal_and_nested_merges() {
         }
     }
     let mut inner = table_from("Inner\nTail");
-    let t = inner.doc.table_mut(StoryRef::Body, &wordcraft_doc::Path(vec![0])).unwrap();
+    let t = inner.doc.table_mut(StoryRef::Body, &werdenstekst_doc::Path(vec![0])).unwrap();
     t.rows[0].cells[0].props.vmerge = VMerge::Restart;
     t.rows[1].cells[0].props.vmerge = VMerge::Continue;
-    t.rows[1].cells[0].blocks = vec![wordcraft_doc::para_block(wordcraft_doc::Paragraph::new())];
+    t.rows[1].cells[0].blocks = vec![werdenstekst_doc::para_block(werdenstekst_doc::Paragraph::new())];
     let nested = inner.doc.body[0].clone();
     let mut s = table_from("Zulu\nAlpha");
-    s.doc.table_mut(StoryRef::Body, &wordcraft_doc::Path(vec![0])).unwrap().rows[0].cells[0].blocks.push(nested.clone());
+    s.doc.table_mut(StoryRef::Body, &werdenstekst_doc::Path(vec![0])).unwrap().rows[0].cells[0].blocks.push(nested.clone());
     run(&mut s, "table.sort", json!({"header": false}));
     assert_eq!(table_texts(&s), [["Alpha"], ["Zulu"]]);
     let t = s.doc.body.iter().find_map(|b| b.as_table()).unwrap();

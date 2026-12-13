@@ -1,6 +1,6 @@
 //! File › Options (#485): a page list on the left (General, Display, Proofing, Save, Language,
 //! Accessibility, Advanced, Agents), the chosen page's settings on the right, shown through the
-//! framework's `PreferencesPage`. Only settings WordCraft carries out are shown. Every row applies
+//! framework's `PreferencesPage`. Only settings Werdens Tekst carries out are shown. Every row applies
 //! at once through the command agents use (`file.options` and the `ui.*`/`view.*` commands), so a
 //! setting an agent changes and the same setting changed here take one path. Settings the app keeps
 //! outside the engine are written directly by [`OptionsModel::set`].
@@ -23,8 +23,8 @@ use craft::ui::style::TypeRole;
 use craft::ui::text::{NamedOr, NumberField, NumberName, NumberPick, TextField};
 use egui::Ui;
 use serde_json::{Value, json};
-use wordcraft_engine::cmd::options::{MAX_INITIALS_CHARS, MAX_WORD_CHARS, PANES};
-use wordcraft_geom::Unit;
+use werdenstekst_engine::cmd::options::{MAX_INITIALS_CHARS, MAX_WORD_CHARS, PANES};
+use werdenstekst_geom::Unit;
 
 use crate::WordApp;
 
@@ -142,8 +142,8 @@ impl Strings {
     fn build(app: &mut WordApp, native: f32) -> Strings {
         use crate::i18n::{AUTO, Lang};
         use crate::theme::InterfaceSize;
-        use wordcraft_engine::cmd::view::PaperColor;
-        use wordcraft_layout::NumeralMode;
+        use werdenstekst_engine::cmd::view::PaperColor;
+        use werdenstekst_layout::NumeralMode;
 
         let drawn = InterfaceSize::AUTO.drawn_percent_within(native, app.auto_scale_limit);
         // The template keeps the percent sign outside its placeholder, so `fmt` isolates the number
@@ -173,7 +173,7 @@ impl Strings {
 
         let paper = PaperColor::ALL.iter().map(|c| (id_of(c), tl!(c.label()).to_string())).collect();
         let paper_id = id_of(&app.session.prefs.paper_color);
-        let smoothing = wordcraft_engine::cmd::view::TextSmoothing::ALL.iter().map(|c| (id_of(c), tl!(c.label()).to_string())).collect();
+        let smoothing = werdenstekst_engine::cmd::view::TextSmoothing::ALL.iter().map(|c| (id_of(c), tl!(c.label()).to_string())).collect();
         let smoothing_id = id_of(&app.session.prefs.text_smoothing);
         let numerals = [NumeralMode::Arabic, NumeralMode::Hindi, NumeralMode::Context, NumeralMode::System]
             .iter()
@@ -185,7 +185,7 @@ impl Strings {
         let proofing_language = if crate::ribbon::caret_no_proof(app) {
             tl!("The text at the insertion point is marked Do not check spelling or grammar.").to_string()
         } else if !crate::ribbon::caret_language_proofed(app) {
-            crate::i18n::fmt(tl!("{language}: WordCraft doesn't check spelling or grammar in this language yet."), &[("language", &lang)])
+            crate::i18n::fmt(tl!("{language}: Werdens Tekst doesn't check spelling or grammar in this language yet."), &[("language", &lang)])
         } else {
             let unreadable = crate::ribbon::caret_unreadable_dictionary(app);
             crate::chrome::dictionary_problem(&lang, &unreadable, crate::ribbon::caret_missing_dictionary(app))
@@ -320,7 +320,7 @@ impl PreferencesModel for OptionsModel<'_> {
         let s = &self.strings;
         let prefs = &app.session.prefs;
         let marks = prefs.marks;
-        let protected = wordcraft_engine::cmd::protect::enforced(&app.session.doc);
+        let protected = werdenstekst_engine::cmd::protect::enforced(&app.session.doc);
         let settings = &app.session.doc.settings;
         let browser = app.autosave_block() == Some(crate::AutoSaveBlock::Browser);
         let b = |key, label, on| RowSpec::new(key, label, RowKind::Bool(on));
@@ -361,14 +361,14 @@ impl PreferencesModel for OptionsModel<'_> {
                             app.ui.font_download_notice,
                         ),
                         RowSpec::new("general.defaultApp", "", RowKind::CustomRows)
-                            .keywords(tl!("Make WordCraft the default for Word documents…"))
+                            .keywords(tl!("Make Werdens Tekst the default for Word documents…"))
                             .visible(can_default),
                     ],
                 ),
                 GroupSpec::new(
                     Some(tl!("Start-up")),
-                    vec![b("general.startScreen", tl!("Show the Start screen when WordCraft starts"), app.ui.start_screen).help(tl!(
-                        "On: WordCraft opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document."
+                    vec![b("general.startScreen", tl!("Show the Start screen when Werdens Tekst starts"), app.ui.start_screen).help(tl!(
+                        "On: Werdens Tekst opens on File › Home, with a blank document, the templates and your recent documents. Off: it opens a blank document."
                     ))],
                 ),
                 GroupSpec::new(
@@ -461,7 +461,7 @@ impl PreferencesModel for OptionsModel<'_> {
                 GroupSpec::new(Some(tl!("Save documents")), {
                     // The browser can't write to the user's files, so AutoSave can't be turned on there (#176).
                     let autosaving = !browser && app.autosave && app.autosave_choice != Some(false);
-                    let row = b("save.autosave", tl!("AutoSave documents you have saved in WordCraft"), autosaving).enabled(!browser);
+                    let row = b("save.autosave", tl!("AutoSave documents you have saved in Werdens Tekst"), autosaving).enabled(!browser);
                     vec![row.help(if browser {
                         &s.autosave_reason
                     } else {
@@ -601,7 +601,7 @@ impl PreferencesModel for OptionsModel<'_> {
                         tl!("Display server:"),
                         RowKind::choice(app.ui.display_server.code(), entries(DisplayServer::ALL.iter().map(|d| (d.code(), name(d))))),
                     )
-                    .help(tl!("Applies the next time WordCraft starts.")),
+                    .help(tl!("Applies the next time Werdens Tekst starts.")),
                 ],
             ));
         }
@@ -669,7 +669,7 @@ impl PreferencesModel for OptionsModel<'_> {
             ("general.darkPage", Bool(v)) => self.run("view.darkMode", json!({"value": v})),
             ("general.startScreen", Bool(v)) => self.run("ui.startScreen", json!({"value": v})),
             ("general.userName", Text(t)) => {
-                if !wordcraft_engine::cmd::protect::enforced(&self.app.session.doc) {
+                if !werdenstekst_engine::cmd::protect::enforced(&self.app.session.doc) {
                     self.app.session.author = t;
                 }
             }
@@ -793,7 +793,7 @@ impl PreferencesModel for OptionsModel<'_> {
         return crate::agents::page(self.app, ui);
         #[cfg(target_arch = "wasm32")]
         {
-            Text::new(tl!("Every command is available to scripts and AI agents: run `wordcraft-cli mcp` for an MCP server, or start the app with `--control <port>` for the JSON control channel."))
+            Text::new(tl!("Every command is available to scripts and AI agents: run `werdenstekst-cli mcp` for an MCP server, or start the app with `--control <port>` for the JSON control channel."))
                 .show(ui);
             false
         }
@@ -955,7 +955,7 @@ impl OptionsModel<'_> {
 
     /// The Read Aloud speed: a slider with its number, as the player's.
     fn read_aloud_speed(&mut self, ui: &mut Ui) -> bool {
-        use wordcraft_engine::speech::{MAX_RATE, MIN_RATE};
+        use werdenstekst_engine::speech::{MAX_RATE, MIN_RATE};
         let rate = f64::from(self.app.session.read_aloud.rate());
         let out = SliderField::new(tl!("Speed"), Bind::given(rate), f64::from(MIN_RATE)..=f64::from(MAX_RATE))
             .step(0.05)
@@ -1021,7 +1021,7 @@ impl OptionsModel<'_> {
     /// The custom dictionary: the words Add to Dictionary kept, each with a Remove button, and a
     /// field to add one.
     fn custom_dictionary(&mut self, ui: &mut Ui) -> bool {
-        let words = wordcraft_engine::proof::user_dictionary();
+        let words = werdenstekst_engine::proof::user_dictionary();
         if words.is_empty() {
             Text::new(tl!("No words yet. Add to Dictionary on a misspelled word puts it here.")).role(TypeRole::Caption).shade(Shade::Faint).show(ui);
         }
@@ -1063,7 +1063,7 @@ impl OptionsModel<'_> {
 /// couldn't be read. The engine keeps the report until the dictionaries change.
 fn dictionary_files(ui: &mut Ui) {
     let direction = if crate::i18n::current().rtl() { craft::i18n::Direction::Rtl } else { craft::i18n::Direction::Ltr };
-    for found in wordcraft_engine::packs::dictionaries_found().iter() {
+    for found in werdenstekst_engine::packs::dictionaries_found().iter() {
         let language = language_name(found.lang);
         let file = found.file.as_ref().map(|f| craft::i18n::path(&f.to_string_lossy(), direction));
         let line = match (file, found.error.as_deref()) {
@@ -1078,8 +1078,8 @@ fn dictionary_files(ui: &mut Ui) {
 }
 
 /// The interface name of a language with a Hunspell dictionary.
-fn language_name(lang: wordcraft_engine::proof::ProofLang) -> &'static str {
-    use wordcraft_engine::proof::ProofLang;
+fn language_name(lang: werdenstekst_engine::proof::ProofLang) -> &'static str {
+    use werdenstekst_engine::proof::ProofLang;
     match lang {
         ProofLang::Pl => tl!("Polish"),
         ProofLang::Pt => tl!("Portuguese (Brazil)"),
@@ -1107,25 +1107,25 @@ fn language_name(lang: wordcraft_engine::proof::ProofLang) -> &'static str {
     }
 }
 
-/// File ▸ Options ▸ General: make WordCraft the default app for Word documents (#295). Only where
+/// File ▸ Options ▸ General: make Werdens Tekst the default app for Word documents (#295). Only where
 /// the host can (`Services::make_default_app`: Windows opens Default apps, Linux and BSD use
 /// `xdg-mime`); macOS shows how to do it in Finder, the web shows nothing.
 #[cfg(not(target_arch = "wasm32"))]
 fn default_app_row(app: &mut WordApp, ui: &mut Ui) -> bool {
     if app.services.make_default_app.is_some() {
         let hint = if cfg!(target_os = "windows") {
-            tl!("Opens Settings › Default apps, where you choose WordCraft for .docx and the other document types.")
+            tl!("Opens Settings › Default apps, where you choose Werdens Tekst for .docx and the other document types.")
         } else {
-            tl!("Opens .docx, .doc, .rtf and .odt files and Word templates with WordCraft from now on.")
+            tl!("Opens .docx, .doc, .rtf and .odt files and Word templates with Werdens Tekst from now on.")
         };
-        let clicked = Button::new(tl!("Make WordCraft the default for Word documents…")).tooltip(hint).show(ui).clicked();
+        let clicked = Button::new(tl!("Make Werdens Tekst the default for Word documents…")).tooltip(hint).show(ui).clicked();
         // Only a person's click changes system defaults: an automation client's pass does not.
         if clicked && !WindowHost::of(ui.ctx()).injected_pass() {
             let _ = app.make_default_app();
             return true;
         }
     } else if cfg!(target_os = "macos") {
-        Text::new(tl!("To open Word documents with WordCraft by default: select one in Finder, choose File › Get Info, pick WordCraft under Open with, then click Change All."))
+        Text::new(tl!("To open Word documents with Werdens Tekst by default: select one in Finder, choose File › Get Info, pick Werdens Tekst under Open with, then click Change All."))
             .role(TypeRole::Caption)
             .shade(Shade::Faint)
             .show(ui);

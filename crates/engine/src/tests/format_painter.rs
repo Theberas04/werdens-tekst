@@ -9,7 +9,7 @@ use super::*;
 /// Copy Formatting and the brush distinguish partial and whole paragraph sources and targets.
 #[test]
 fn format_painter_paragraph_selection_matrix() {
-    use wordcraft_doc::props::Align;
+    use werdenstekst_doc::props::Align;
     for brush in [false, true] {
         for (source, mark) in [("Source", false), ("Source alpha beta.", false), ("Source alpha beta.", true)] {
             for target in ["Target", "middle", "Target first middle last."] {
@@ -38,7 +38,7 @@ fn format_painter_paragraph_selection_matrix() {
 /// Paste Formatting applies captured paragraph properties at carets and across touched paragraphs.
 #[test]
 fn paste_format_paragraph_carets_and_cross_paragraph_targets() {
-    use wordcraft_doc::props::Align;
+    use werdenstekst_doc::props::Align;
     for source_kind in ["partial", "whole", "caret"] {
         for target_kind in ["caret", "cross", "whole_mark"] {
             let mut s = s();
@@ -90,7 +90,7 @@ fn paste_format_paragraph_carets_and_cross_paragraph_targets() {
 
 #[test]
 fn a_used_up_brush_keeps_its_pick_but_partial_paste_keeps_the_target_alignment() {
-    use wordcraft_doc::props::Align;
+    use werdenstekst_doc::props::Align;
     let mut s = s();
     run(&mut s, "document.setText", json!({"text": "Source paragraph.\nPaint one.\nPaste two."}));
     run(&mut s, "select.text", json!({"text": "Source paragraph."}));

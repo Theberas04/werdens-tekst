@@ -32,9 +32,9 @@ const DOCUMENTS: &[&str] =
 pub fn open_filters(purpose: &str) -> &'static [(&'static str, &'static [&'static str])] {
     match purpose {
         "picture" => &[("Pictures", PICTURES)],
-        "font" => &[("Fonts", wordcraft_fonts::FONT_FILE_EXTS)],
+        "font" => &[("Fonts", werdenstekst_fonts::FONT_FILE_EXTS)],
         "sources" => &[("Word sources", &["xml"]), ("All files", &["*"])],
-        "recipients" => &[("Recipient lists", wordcraft_engine::cmd::mailings::RECIPIENT_EXTENSIONS), ("All files", &["*"])],
+        "recipients" => &[("Recipient lists", werdenstekst_engine::cmd::mailings::RECIPIENT_EXTENSIONS), ("All files", &["*"])],
         _ => &[("Documents", DOCUMENTS), ("Word document", &["docx"]), ("All files", &["*"])],
     }
 }
@@ -84,7 +84,7 @@ fn usable_default_location(saved: Option<&str>) -> Option<std::path::PathBuf> {
     #[cfg(test)]
     DEFAULT_FOLDER_CHECKS.with(|checks| checks.set(checks.get() + 1));
     let folder = saved?.trim();
-    wordcraft_engine::cmd::user_templates::check_dir(folder).ok()?;
+    werdenstekst_engine::cmd::user_templates::check_dir(folder).ok()?;
     let path = std::path::Path::new(folder);
     path.is_dir().then(|| path.to_path_buf())
 }
@@ -149,7 +149,7 @@ pub(crate) struct PendingDialog {
     /// The folders in force when it opened: an agent's, when its input or request asked
     /// ([`crate::agents`]). Its answer arrives on a later frame and is handled inside them, so a
     /// path an agent typed into the fallback chooser can't reach outside them.
-    roots: Option<std::sync::Arc<wordcraft_engine::file_access::AutomationRoots>>,
+    roots: Option<std::sync::Arc<werdenstekst_engine::file_access::AutomationRoots>>,
 }
 
 /// How asking for a file went.
@@ -208,7 +208,7 @@ impl WordApp {
         self.file_dialog.is_some()
     }
 
-    /// Forces the fallback chooser for every file dialog (`WORDCRAFT_FILE_DIALOG=builtin`).
+    /// Forces the fallback chooser for every file dialog (`WERDENSTEKST_FILE_DIALOG=builtin`).
     pub fn with_fallback_chooser(mut self, on: bool) -> Self {
         self.fallback_chooser = on;
         self
@@ -233,7 +233,7 @@ impl WordApp {
         } else {
             FilePick::Submitted(self.host.files().pick(request))
         };
-        self.file_dialog = Some(PendingDialog { pick, after, roots: wordcraft_engine::file_access::current() });
+        self.file_dialog = Some(PendingDialog { pick, after, roots: werdenstekst_engine::file_access::current() });
         // A service that answered at once is handled right away.
         self.poll_file_dialog().map_or(Asked::Pending, Asked::Done)
     }
@@ -248,7 +248,7 @@ impl WordApp {
             self.recipient_list_pending = false;
         }
         let roots = d.roots.clone();
-        wordcraft_engine::file_access::confine(roots.as_ref(), || self.finish_dialog(d, picked))
+        werdenstekst_engine::file_access::confine(roots.as_ref(), || self.finish_dialog(d, picked))
     }
 
     /// Finishes what the dialog `d` was for with its answer `picked`.
@@ -322,10 +322,10 @@ impl WordApp {
         let pending = self.file_dialog.take()?;
         self.forget_file_pick(pending.pick);
         self.ui.backstage = false;
-        let folder = folder.filter(|path| wordcraft_engine::file_access::check_read(path).is_ok());
-        Some(wordcraft_engine::file_access::confine(pending.roots.as_ref(), || {
+        let folder = folder.filter(|path| werdenstekst_engine::file_access::check_read(path).is_ok());
+        Some(werdenstekst_engine::file_access::confine(pending.roots.as_ref(), || {
             let mut request = with_open_filters(PickRequest::open("object"), "document").fallback(true);
-            if let Some(folder) = folder.filter(|path| wordcraft_engine::file_access::check_read(path).is_ok()) {
+            if let Some(folder) = folder.filter(|path| werdenstekst_engine::file_access::check_read(path).is_ok()) {
                 request = request.directory(folder);
             }
             if let Asked::Done(Err(err)) = self.ask_file(request, pending.after) {
@@ -347,7 +347,7 @@ impl WordApp {
     /// Do what the dialog was for with files the host handed over as bytes (the browser's picker
     /// reads them: a name and the data, no path). Only Add Font takes more than one.
     fn finish_contents(&mut self, after: AfterPick, mut files: Vec<(String, Vec<u8>)>) -> Result<Value, String> {
-        use wordcraft_engine::cmd::insert::base64_encode;
+        use werdenstekst_engine::cmd::insert::base64_encode;
         if files.is_empty() {
             return self.finish_pick(after, None);
         }
@@ -485,7 +485,7 @@ impl WordApp {
                         }
                     }
                     // Word XML even over a Word 2003 XML file, which a save by path would keep.
-                    let format = if ext == "xml" { wordcraft_engine::cmd::file::FORMAT_FLAT_OPC } else { crate::print_page::EXPORT_WORD_2003 };
+                    let format = if ext == "xml" { werdenstekst_engine::cmd::file::FORMAT_FLAT_OPC } else { crate::print_page::EXPORT_WORD_2003 };
                     // An export is a copy: the document keeps its own file and changes (#6131).
                     self.run("file.saveAs", json!({"path": path, "format": format, "copy": true}))
                 } else {
@@ -624,7 +624,7 @@ impl WordApp {
         // app's own.
         let saved = self.session.prefs.user_templates_folder.as_deref().map(str::trim).filter(|f| !f.is_empty());
         match saved {
-            Some(f) if wordcraft_engine::cmd::user_templates::check_dir(f).is_ok() && std::path::Path::new(f).is_dir() => {
+            Some(f) if werdenstekst_engine::cmd::user_templates::check_dir(f).is_ok() && std::path::Path::new(f).is_dir() => {
                 Some(std::path::PathBuf::from(f))
             }
             Some(f) => {
@@ -666,7 +666,7 @@ impl WordApp {
     }
 
     /// The request that asks where to save a copy in export format `ext`: the format's name and type,
-    /// so the chooser's type menu shows it. Also what Browse in WordCraft… asks again for a pending export.
+    /// so the chooser's type menu shows it. Also what Browse in Werdens Tekst… asks again for a pending export.
     pub(crate) fn export_request(&self, ext: &str) -> PickRequest {
         let file_ext = crate::print_page::export_file_ext(ext).to_string();
         let name = format!("{}.{}", self.title_stem(), file_ext);
@@ -742,8 +742,8 @@ mod picture_dispatch_tests {
             // Routing depends on the supplied name; the insertion decoder probes these PNG bytes.
             let bytes = crate::paste_picture::png_from_rgba(4, 4, vec![200; 4 * 4 * 4]).unwrap();
             let files = Arc::new(ScriptedFiles::held());
-            let host = Host::builder(AppInfo { id: "wordcraft-test", name: "WordCraft", version: "0" }).files(files.clone()).build();
-            let session = wordcraft_engine::Session::new(wordcraft_doc::Document::new());
+            let host = Host::builder(AppInfo { id: "werdenstekst-test", name: "Werdens Tekst", version: "0" }).files(files.clone()).build();
+            let session = werdenstekst_engine::Session::new(werdenstekst_doc::Document::new());
             let mut app = WordApp::new(session, crate::Services::default()).with_host(Arc::new(host));
             let document = app.session.document_id();
             app.pick_picture();
@@ -759,7 +759,7 @@ mod picture_dispatch_tests {
 
             let (intake, sender) = FileIntake::new(craft::host::Wake::none());
             let services = crate::Services { intake: Some(intake), ..Default::default() };
-            let mut dropped = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), services);
+            let mut dropped = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), services);
             let document = dropped.session.document_id();
             sender.dropped(vec![DroppedFile { path: None, name, bytes: Some(bytes.into()), handle: None }]);
             dropped.drain_inbox();

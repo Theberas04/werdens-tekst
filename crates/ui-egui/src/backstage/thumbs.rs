@@ -9,13 +9,13 @@ use craft::ui::style::{Corners, DataColor, SurfaceKind};
 use serde_json::json;
 
 /// The shape of a document page in `region`, wide to high (Letter 17:22 or A4 70:99).
-pub(crate) fn page_aspect(region: &wordcraft_geom::Region) -> (u16, u16) {
+pub(crate) fn page_aspect(region: &werdenstekst_geom::Region) -> (u16, u16) {
     if region.uses_letter() { (17, 22) } else { (70, 99) }
 }
 
 /// The salt every reader of the File page's thumbnails asks the store with, so New, Home and the
 /// recent rows share one loader and one set of pictures.
-const SALT: &str = "wordcraft.templates";
+const SALT: &str = "werdenstekst.templates";
 
 /// The File page's thumbnail store: one per context, found by its salt (no app field, no static).
 pub(crate) fn store(ctx: &egui::Context) -> Thumbnails<ThumbKey> {
@@ -38,9 +38,9 @@ pub(crate) fn paint(cx: &ContentPainterCx, rect: egui::Rect, store: &Thumbnails<
 pub(crate) struct TemplateThumbs {
     /// The region whose paper the blank template shows, so the preview matches the document a click
     /// makes; it is part of every revision.
-    pub(crate) region: wordcraft_geom::Region,
+    pub(crate) region: werdenstekst_geom::Region,
     /// The Normal template new blank documents start from (#4237), so the blank tile pictures it.
-    pub(crate) normal_store: Option<std::sync::Arc<dyn wordcraft_engine::normal_template::NormalStore>>,
+    pub(crate) normal_store: Option<std::sync::Arc<dyn werdenstekst_engine::normal_template::NormalStore>>,
     /// A hash of the stored template (see [`normal_stamp`]); part of the blank tile's revision, so
     /// a template saved or reset here or by another window redraws it.
     pub(crate) normal_stamp: u64,
@@ -57,7 +57,7 @@ impl TemplateThumbs {
 
 /// A hash of the stored Normal template (0 for none), read at most once a second while the New
 /// page shows: another window may change it, so the page repaints a second later to look again.
-pub(crate) fn normal_stamp(store: &Option<std::sync::Arc<dyn wordcraft_engine::normal_template::NormalStore>>, ctx: &egui::Context) -> u64 {
+pub(crate) fn normal_stamp(store: &Option<std::sync::Arc<dyn werdenstekst_engine::normal_template::NormalStore>>, ctx: &egui::Context) -> u64 {
     use std::hash::{Hash, Hasher};
     let Some(store) = store else { return 0 };
     let id = egui::Id::unique("normal-template-stamp");
@@ -88,7 +88,7 @@ impl ThumbSource<ThumbKey> for TemplateThumbs {
 
     fn render(&self, key: &ThumbKey, request: &ThumbRequest) -> ThumbRender {
         let ThumbKey::Template(id) = key else { return ThumbRender::Blank };
-        let mut session = wordcraft_engine::Session::new(wordcraft_doc::Document::new());
+        let mut session = werdenstekst_engine::Session::new(werdenstekst_doc::Document::new());
         session.system_region = self.region.clone();
         session.normal_store = self.normal_store.clone();
         if session.run("file.new", &json!({"template": id})).is_err() {
@@ -98,7 +98,7 @@ impl ThumbSource<ThumbKey> for TemplateThumbs {
         let Some(page) = layout.pages.first() else { return ThumbRender::Blank };
         // The longest side of the page is `request.side` pixels; the store never asks for zero.
         let scale = request.side as f32 / page.w.max(page.h).max(1.0);
-        let image = wordcraft_render::render_page(&session.doc, page, scale, &crate::canvas::thumbnail_render_options());
+        let image = werdenstekst_render::render_page(&session.doc, page, scale, &crate::canvas::thumbnail_render_options());
         let pixels = image.to_straight();
         ThumbRender::Ready(egui::ColorImage::from_rgba_unmultiplied([image.width as usize, image.height as usize], &pixels))
     }
@@ -112,8 +112,8 @@ mod tests {
     /// page); the other templates' pictures stay.
     #[test]
     fn the_blank_tile_follows_the_stored_template() {
-        let store = wordcraft_engine::normal_template::MemoryStore::new();
-        let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let store = werdenstekst_engine::normal_template::MemoryStore::new();
+        let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.session.normal_store = Some(store.clone());
         let (blank, other) = (ThumbKey::Template("blank".into()), ThumbKey::Template("letter".into()));
         let request = ThumbRequest::for_cell(64.0, 1.0);
@@ -125,7 +125,7 @@ mod tests {
         let was = (before.revision(&blank, &request), before.revision(&other, &request));
 
         // Another window saves the template: this one's commands never ran.
-        let mut elsewhere = wordcraft_engine::Session::new(wordcraft_doc::Document::new());
+        let mut elsewhere = werdenstekst_engine::Session::new(werdenstekst_doc::Document::new());
         elsewhere.normal_store = Some(store);
         elsewhere.run("layout.orientation", &json!({"value": "landscape"})).unwrap();
         elsewhere.run("layout.setDefault", &json!({})).unwrap();

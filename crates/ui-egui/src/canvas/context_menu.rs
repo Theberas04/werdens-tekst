@@ -63,7 +63,7 @@ pub(crate) fn show(app: &mut WordApp, ui: &mut Ui, opener: &Response, ask: Optio
             app.canvas.context_menu_at = Some(p);
             // The equation strip's menu is the equation's own: it has no proofing rows.
             if app.session.math.is_none() {
-                if wordcraft_engine::cmd::objects::selected(&app.session).is_some() {
+                if werdenstekst_engine::cmd::objects::selected(&app.session).is_some() {
                     app.canvas.context_issue = None;
                     app.canvas.context_synonyms = None;
                 } else {
@@ -186,8 +186,8 @@ fn rows(app: &mut WordApp, ui: &mut Ui) {
             for w in syn.iter().filter_map(|x| x.as_str()) {
                 if MenuItem::new(w.to_string()).show(ui).ran {
                     // The word the synonyms were looked up for: quotes around it stay (#6517).
-                    if let Some((a, b)) = wordcraft_engine::cmd::review::thesaurus_word(&app.session) {
-                        app.session.set_selection(wordcraft_engine::Selection { anchor: a, focus: b });
+                    if let Some((a, b)) = werdenstekst_engine::cmd::review::thesaurus_word(&app.session) {
+                        app.session.set_selection(werdenstekst_engine::Selection { anchor: a, focus: b });
                         let _ = app.run("text.insert", json!({"text": w, "raw": true}));
                         refocus_canvas(app, ui);
                     }
@@ -199,24 +199,24 @@ fn rows(app: &mut WordApp, ui: &mut Ui) {
     item(app, ui, "Paragraph…", "ui.dialog", json!({"name": "paragraph"}));
     item(app, ui, "Link…", "ui.dialog", json!({"name": "link"}));
     item(app, ui, "New Comment", "review.newComment", json!({}));
-    if !wordcraft_engine::cmd::fields::selected(&app.session).is_empty() {
+    if !werdenstekst_engine::cmd::fields::selected(&app.session).is_empty() {
         rule(ui);
         item(app, ui, "Update Field", "references.updateFields", json!({}));
         item(app, ui, "Edit Field…", "fields.setCode", json!({}));
         item(app, ui, "Toggle Field Codes", "fields.toggleCode", json!({}));
-    } else if wordcraft_engine::cmd::references::caret_in_toc(&app.session) {
+    } else if werdenstekst_engine::cmd::references::caret_in_toc(&app.session) {
         // The TOC field sits in the table's heading; its entries are plain paragraphs.
         rule(ui);
         item(app, ui, "Update Field", "references.updateToc", json!({}));
         item(app, ui, "Remove Table of Contents", "references.removeToc", json!({}));
     }
-    let selected_object = wordcraft_engine::cmd::objects::selected(&app.session).is_some();
+    let selected_object = werdenstekst_engine::cmd::objects::selected(&app.session).is_some();
     if selected_object || app.session.sel.focus.path.cell().is_some() {
         item(app, ui, "View Alt Text…", "view.altTextPane", json!({"value": true}));
     }
     // A selected picture, shape, text box or chart: its own items, then Wrap Text (#513).
     let picture = crate::ribbon::has_picture_selected(&app.session);
-    let object = wordcraft_engine::cmd::objects::object_selection(&app.session).is_some();
+    let object = werdenstekst_engine::cmd::objects::object_selection(&app.session).is_some();
     if picture || object {
         rule(ui);
     }
@@ -297,7 +297,7 @@ enum TablePick {
     Table,
 }
 
-fn table_pick(s: &wordcraft_engine::Session) -> TablePick {
+fn table_pick(s: &werdenstekst_engine::Session) -> TablePick {
     if let Some(r) = s.cell_range()
         && let Some(t) = s.doc.table(r.story, &r.table)
     {

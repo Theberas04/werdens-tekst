@@ -1,4 +1,4 @@
-//! Plain `wordcraft-cli mcp` (`live.rs`): calls reach the open window through its connection file
+//! Plain `werdenstekst-cli mcp` (`live.rs`): calls reach the open window through its connection file
 //! with the challenge handshake, and otherwise run headless, never unconfined. The lookup itself
 //! (closed-app choice, launch, stale files) has its own tests in craft-control.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -24,7 +24,7 @@ impl Folder {
     fn new(tag: &str) -> Self {
         use std::sync::atomic::{AtomicUsize, Ordering};
         static N: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("wordcraft-live-{tag}-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("werdenstekst-live-{tag}-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -48,7 +48,7 @@ impl Drop for Folder {
 fn config(dir: &Folder, allowed: fn(bool) -> bool) -> LiveConfig {
     let mut cfg = LiveConfig::new(dir.sub("settings"));
     cfg.allowed = allowed;
-    cfg.default_folder = Some(dir.0.join("Agents").join("WordCraft"));
+    cfg.default_folder = Some(dir.0.join("Agents").join("Werdens Tekst"));
     cfg.when_closed = Some(WhenAppClosed::Error);
     cfg
 }
@@ -66,7 +66,7 @@ fn serve_window(settings: &std::path::Path) -> mpsc::Receiver<Value> {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
     }
-    write_connection(settings, &Connection::new(port, token_file, "WordCraft test")).unwrap();
+    write_connection(settings, &Connection::new(port, token_file, "Werdens Tekst test")).unwrap();
     let (first, frames) = mpsc::channel();
     std::thread::spawn(move || {
         for stream in listener.incoming() {
@@ -273,7 +273,7 @@ fn the_agent_settings_come_from_the_apps_config_file() {
     let mut live = Live::new(config(&dir, |_| true));
     let folders = live.agent_folders().unwrap();
     assert_eq!(folders["read_folder"], json!("/in"));
-    assert!(folders["write_folder"].as_str().is_some_and(|f| f.ends_with("WordCraft")), "{folders}");
+    assert!(folders["write_folder"].as_str().is_some_and(|f| f.ends_with("Werdens Tekst")), "{folders}");
 }
 
 /// Before the first call, `agent_folders` names the folders the next call will work in: with the

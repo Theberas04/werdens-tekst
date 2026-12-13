@@ -3,7 +3,7 @@ use crate::{MAX_FONT_NAME_BYTES, MAX_RECENT_FONTS, Services, StatusCount, WordAp
 use serde_json::json;
 
 fn app() -> WordApp {
-    WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Services::default())
+    WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), Services::default())
 }
 
 fn store_dir(name: &str) -> std::path::PathBuf {
@@ -52,7 +52,7 @@ fn a_legacy_ui_json_is_imported_with_its_junk_reset_to_defaults() {
 
     // The unit saved before #838 under `editing.units` carries over unless it is inches.
     let unit = |text: &str| legacy_ui_json(format!(r#"{{"editing": {text}}}"#).as_bytes()).unwrap().0.editing.units;
-    assert_eq!(unit(r#"{"units": "centimeters"}"#), Some(wordcraft_geom::Unit::Centimeters));
+    assert_eq!(unit(r#"{"units": "centimeters"}"#), Some(werdenstekst_geom::Unit::Centimeters));
     assert_eq!(unit(r#"{"units": "inches"}"#), None);
     assert_eq!(unit(r#"{"units": "centimeters", "measurementUnits": null}"#), None);
 
@@ -99,7 +99,7 @@ fn a_setting_changed_by_command_survives_a_restart() {
         ("ui.theme", json!({"value": "Dark"}), |a| a.ui.theme == crate::theme::Appearance::Dark),
         ("file.options", json!({"initials": "VK"}), |a| a.session.initials == "VK"),
         // #8812: File › Options › Advanced › Numerals.
-        ("view.numeral", json!({"value": "hindi"}), |a| a.session.view.numeral == wordcraft_layout::NumeralMode::Hindi),
+        ("view.numeral", json!({"value": "hindi"}), |a| a.session.view.numeral == werdenstekst_layout::NumeralMode::Hindi),
     ];
     for (n, (command, params, check)) in rows.into_iter().enumerate() {
         let dir = store_dir(&format!("row{n}"));
@@ -255,18 +255,18 @@ fn recent_paths_inside_home_contract_and_expand() {
     // Round-trip through WordApp::prefs / apply_prefs using the process home directory.
     let real_home = super::home_dir();
     if let Some(real_home) = real_home {
-        let doc = real_home.join("WordCraftSyncTest").join("notes.docx");
+        let doc = real_home.join("Werdens TekstSyncTest").join("notes.docx");
         let doc_str = doc.to_string_lossy().into_owned();
         let mut a = app();
         a.ui.recent = vec![doc_str.clone(), "/tmp/outside.docx".into()];
         let saved = a.prefs();
-        assert_eq!(saved.recent, vec!["~/WordCraftSyncTest/notes.docx".to_string(), "/tmp/outside.docx".to_string()]);
+        assert_eq!(saved.recent, vec!["~/Werdens TekstSyncTest/notes.docx".to_string(), "/tmp/outside.docx".to_string()]);
 
         let mut loaded = saved;
         loaded.recent.push(doc_str.clone());
         a.apply_prefs(loaded);
         assert_eq!(a.ui.recent, vec![doc_str, "/tmp/outside.docx".to_string()]);
-        assert!(a.run("ui.recentRemove", json!({"path": "~/WordCraftSyncTest/notes.docx"})).is_ok());
+        assert!(a.run("ui.recentRemove", json!({"path": "~/Werdens TekstSyncTest/notes.docx"})).is_ok());
         assert_eq!(a.ui.recent, vec!["/tmp/outside.docx".to_string()]);
     }
 }

@@ -23,9 +23,9 @@ fn clear_search_box(h: &mut egui_kittest::Harness<'static, crate::WordApp>) {
 #[cfg(not(target_arch = "wasm32"))]
 fn navigation_results_follow_edits_without_moving_the_caret() {
     use serde_json::json;
-    use wordcraft_doc::{Document, Pos, StoryRef};
+    use werdenstekst_doc::{Document, Pos, StoryRef};
 
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(Document::from_text("identity and identity")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(Document::from_text("identity and identity")), crate::Services::default());
     app.run("view.navigationPane", json!({"value": true})).unwrap();
     app.run("edit.find", json!({"text": "identity"})).unwrap();
     app.nav_query = "identity".into();
@@ -69,10 +69,10 @@ fn navigation_results_follow_edits_without_moving_the_caret() {
 #[cfg(not(target_arch = "wasm32"))]
 fn navigation_keeps_its_scope_and_cleared_state_after_replacement() {
     use serde_json::json;
-    use wordcraft_doc::{Document, Pos};
+    use werdenstekst_doc::{Document, Pos};
 
     for clear in [false, true] {
-        let mut app = crate::WordApp::new(wordcraft_engine::Session::new(Document::from_text("cat cat cat")), crate::Services::default());
+        let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(Document::from_text("cat cat cat")), crate::Services::default());
         app.run("view.navigationPane", json!({"value": true})).unwrap();
         app.run("select.range", json!({"anchor": Pos::body(0, 4), "focus": Pos::body(0, 7)})).unwrap();
         app.run("edit.advancedFind", json!({"text": "cat", "in": "selection"})).unwrap();
@@ -116,7 +116,7 @@ fn navigation_keeps_its_scope_and_cleared_state_after_replacement() {
 fn clipboard_delete_returns_focus_to_the_document() {
     use egui_kittest::kittest::Queryable;
 
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
     app.run("select.all", serde_json::json!({})).unwrap();
     app.run("edit.copy", serde_json::json!({})).unwrap();
     assert_eq!(app.session.clip_history.items().len(), 1);
@@ -151,7 +151,7 @@ fn pane_harness(app: crate::WordApp) -> egui_kittest::Harness<'static, crate::Wo
 #[test]
 #[cfg(not(target_arch = "wasm32"))]
 fn pane_bodies_fit_the_narrowest_pane() {
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
     app.run("select.all", serde_json::json!({})).unwrap();
     app.run("edit.copy", serde_json::json!({})).unwrap();
     app.restrict =
@@ -208,7 +208,7 @@ fn pane_bodies_fit_the_narrowest_pane() {
 /// a restart; junk in `panePlaces` reads as the defaults (#1756).
 #[test]
 fn a_floated_pane_floats_again_after_a_restart() {
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("")), crate::Services::default());
     app.run("view.navigationPane", serde_json::json!({"value": true})).unwrap();
     let rect = egui::Rect::from_min_size(egui::pos2(30.0, 40.0), vec2(320.0, 400.0));
     super::apply(&mut app, PaneRequest::Place(Pane::Navigation, PanePlace::Floating), false);
@@ -218,13 +218,13 @@ fn a_floated_pane_floats_again_after_a_restart() {
     assert_eq!((state.place, state.float_rect, state.minimized), (PanePlace::Floating, Some(rect), true));
 
     let saved = serde_json::to_vec(&app.prefs()).unwrap();
-    let mut next = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+    let mut next = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
     next.apply_prefs(serde_json::from_slice(&saved).unwrap());
     let state = super::pane_state(&next, Pane::Navigation, false);
     assert_eq!((state.place, state.float_rect, state.minimized), (PanePlace::Floating, Some(rect), true));
     assert_eq!(super::pane_state(&next, Pane::Clipboard, false), Pane::Clipboard.default_state(), "other panes keep their defaults");
 
-    let mut junk = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+    let mut junk = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
     junk.apply_prefs(
         serde_json::from_str(
             r#"{"panePlaces": {"navigation": {"dock": "top", "float": [1, "x", 3, 4]}, "clipboard": 7, "nope": {}}, "navPane": true}"#,
@@ -233,7 +233,7 @@ fn a_floated_pane_floats_again_after_a_restart() {
     );
     assert_eq!(super::pane_state(&junk, Pane::Navigation, false), Pane::Navigation.default_state(), "junk reads as the default");
     assert!(junk.session.view.nav_pane, "the rest of the file still loads");
-    let mut odd = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+    let mut odd = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
     odd.apply_prefs(serde_json::from_str(r#"{"panePlaces": [1, 2], "navPane": true}"#).unwrap());
     assert!(odd.ui.pane_places.is_empty() && odd.session.view.nav_pane);
 }
@@ -243,7 +243,7 @@ fn a_floated_pane_floats_again_after_a_restart() {
 #[test]
 fn pane_dock_command_docks_floats_and_reads_each_pane() {
     use serde_json::json;
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("")), crate::Services::default());
     assert_eq!(app.run("ui.paneDock", json!({"pane": "navigation"})).unwrap(), json!({"pane": "navigation", "dock": "left"}));
     assert_eq!(app.run("ui.paneDock", json!({"pane": "comments"})).unwrap(), json!({"pane": "comments", "dock": "right"}));
     assert_eq!(app.run("ui.paneDock", json!({"pane": "navigation", "dock": "float"})).unwrap()["dock"], "float");
@@ -251,7 +251,7 @@ fn pane_dock_command_docks_floats_and_reads_each_pane() {
     app.run("ui.paneDock", json!({"pane": "comments", "dock": "left"})).unwrap();
     assert_eq!(super::pane_state(&app, Pane::Comments, false).place, PanePlace::Docked(PaneEdge::Start));
     assert_eq!(app.run("ui.paneDock", json!({"pane": "styles", "dock": "float"})).unwrap(), json!({"pane": "styles", "dock": "float"}));
-    assert_eq!(app.session.view.styles_pane_dock, wordcraft_engine::StylesPaneDock::Floating);
+    assert_eq!(app.session.view.styles_pane_dock, werdenstekst_engine::StylesPaneDock::Floating);
     assert!(!app.ui.pane_places.contains_key("styles"), "Styles keeps its place in the view state");
     for junk in [
         json!({}),
@@ -275,7 +275,7 @@ fn pane_dock_left_and_right_are_physical_in_rtl() {
     use serde_json::json;
     let arabic = crate::i18n::fixture_lang("ar", "\tHome\tالرئيسية\n");
     crate::i18n::apply_language(arabic);
-    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("")), crate::Services::default());
+    let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("")), crate::Services::default());
     // Navigation's default is the logical Start edge, which is the physical right until set.
     assert_eq!(super::pane_state(&app, Pane::Navigation, true).place, PanePlace::Docked(PaneEdge::Start));
     assert_eq!(app.run("ui.paneDock", json!({"pane": "navigation"})).unwrap()["dock"], "right");
@@ -311,7 +311,7 @@ fn built_in_styles_grey_out_delete_in_the_styles_pane() {
     /// gallery shows the same names — right-click the row, and report whether its Delete is
     /// greyed out.
     fn delete_is_disabled(style: &str) -> bool {
-        let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+        let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
         app.run("styles.create", serde_json::json!({"name": "Callout"})).unwrap();
         // Fonts take effect the frame after they are set, so the first frame only installs them.
         let mut fonts = false;
@@ -361,7 +361,7 @@ fn a_long_comment_card_keeps_its_buttons_and_the_next_card_in_view() {
     use egui_kittest::kittest::Queryable;
 
     let mut app = crate::WordApp::new(
-        wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Alpha paragraph one.\n\nBeta paragraph two.")),
+        werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Alpha paragraph one.\n\nBeta paragraph two.")),
         crate::Services::default(),
     );
     app.run("select.text", serde_json::json!({"text": "Alpha"})).unwrap();
@@ -396,7 +396,7 @@ mod comment_wrapping {
     fn pane(texts: &[String]) -> H {
         let words = ["Alpha", "Beta", "Gamma", "Delta"];
         let body = words.iter().map(|w| format!("{w} paragraph.")).collect::<Vec<_>>().join("\n\n");
-        let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text(&body)), crate::Services::default());
+        let mut app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text(&body)), crate::Services::default());
         for (word, text) in words.iter().zip(texts) {
             app.run("select.text", serde_json::json!({"text": word})).unwrap();
             app.run("review.newComment", serde_json::json!({"text": text})).unwrap();
@@ -510,7 +510,7 @@ mod comment_wrapping {
         let page = h.state().canvas.page_rects().next().map(|(_, r)| r.center()).expect("a page is shown");
         click_at(&mut h, page);
         let doc = &h.state().session.doc;
-        let text = doc.comments.values().next().map(|c| doc.plain_text(wordcraft_doc::StoryRef::Part(c.part))).unwrap_or_default();
+        let text = doc.comments.values().next().map(|c| doc.plain_text(werdenstekst_doc::StoryRef::Part(c.part))).unwrap_or_default();
         assert_eq!(text, "Parent comment. Edited.\nSecond line.", "leaving the field wrote both lines");
         assert_eq!(h.state().session.undo_depth(), depth + 1, "as one undo step");
     }
@@ -518,7 +518,7 @@ mod comment_wrapping {
     #[test]
     fn a_resolved_comment_card_stays_read_only_until_reopened() {
         use serde_json::json;
-        use wordcraft_doc::StoryRef;
+        use werdenstekst_doc::StoryRef;
 
         const FIRST: &str = "First comment.";
         const SECOND: &str = "Second comment.";
@@ -578,7 +578,7 @@ mod comment_wrapping {
     #[test]
     fn resolving_a_comment_while_editing_it_commits_the_pending_draft() {
         use serde_json::json;
-        use wordcraft_doc::StoryRef;
+        use werdenstekst_doc::StoryRef;
 
         const FIRST: &str = "First comment.";
         const SECOND: &str = "Second comment.";
@@ -617,7 +617,7 @@ mod comment_wrapping {
     #[test]
     fn resolving_a_thread_without_an_id_commits_a_reply_draft() {
         use serde_json::json;
-        use wordcraft_doc::StoryRef;
+        use werdenstekst_doc::StoryRef;
 
         let mut h = pane(&["First comment.".to_owned()]);
         let root = *h.state().session.doc.comments.keys().next().expect("a comment");
@@ -647,7 +647,7 @@ mod comment_wrapping {
         use craft::behavior::Selection;
         use craft::review::ThreadId;
         use serde_json::json;
-        use wordcraft_doc::StoryRef;
+        use werdenstekst_doc::StoryRef;
 
         const SECOND: &str = "Second comment.";
         let mut h = pane(&["First comment.".to_owned(), SECOND.to_owned()]);
@@ -674,7 +674,7 @@ mod comment_wrapping {
     #[test]
     fn refused_resolve_comment_leaves_drafts_and_undo_alone() {
         use serde_json::json;
-        use wordcraft_doc::StoryRef;
+        use werdenstekst_doc::StoryRef;
 
         let mut h = pane(&["First comment.".to_owned()]);
         let id = *h.state().session.doc.comments.keys().next().expect("a comment");
@@ -738,7 +738,7 @@ mod comment_wrapping {
 
         let new_id = h.state().session.doc.comments.keys().copied().find(|id| !before_ids.contains(id)).expect("a new comment was created");
         type_text(&mut h, "Pane note");
-        let body = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+        let body = h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body);
         assert!(body.contains("Beta"), "selected text must not be overwritten: {body:?}");
         assert!(!body.contains("Pane note"), "typed text must not go into the body: {body:?}");
         let focused_new = [Role::MultilineTextInput, Role::TextInput]
@@ -747,7 +747,7 @@ mod comment_wrapping {
         assert!(focused_new, "the new comment's field in the Comments pane received focus");
         let page = h.state().canvas.page_rects().next().map(|(_, r)| r.center()).expect("a page is shown");
         click_at(&mut h, page);
-        assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Part(h.state().session.doc.comments[&new_id].part)), "Pane note");
+        assert_eq!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Part(h.state().session.doc.comments[&new_id].part)), "Pane note");
     }
 }
 
@@ -756,8 +756,8 @@ mod comment_wrapping {
 #[test]
 fn headings_show_their_list_numbers() {
     use std::sync::Arc;
-    use wordcraft_doc::props::NumRef;
-    use wordcraft_doc::{CharProps, Document, ListKind, Paragraph, para_block};
+    use werdenstekst_doc::props::NumRef;
+    use werdenstekst_doc::{CharProps, Document, ListKind, Paragraph, para_block};
     let mut doc = Document::new();
     let num = Arc::make_mut(&mut doc.numbering).add_list(ListKind::Legal);
     let para = |text: &str, style: &str, level: Option<u8>| {
@@ -784,7 +784,7 @@ fn headings_show_their_list_numbers() {
 fn right_clicking_a_style_in_styles_pane_opens_its_menu_without_applying_it() {
     use egui_kittest::kittest::Queryable;
 
-    let app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Hello")), crate::Services::default());
+    let app = crate::WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::from_text("Hello")), crate::Services::default());
     let mut fonts = false;
     let mut h = crate::test_harness::builder().with_size(egui::vec2(400.0, 1200.0)).build_ui_state(
         |ui, app: &mut crate::WordApp| {
@@ -800,7 +800,7 @@ fn right_clicking_a_style_in_styles_pane_opens_its_menu_without_applying_it() {
     h.run_steps(4);
     let undo_before = h.state().session.undo_depth();
     let style_at_caret = |app: &crate::WordApp| {
-        wordcraft_engine::cmd::format::state(&app.session).get("style").and_then(serde_json::Value::as_str).unwrap_or_default().to_string()
+        werdenstekst_engine::cmd::format::state(&app.session).get("style").and_then(serde_json::Value::as_str).unwrap_or_default().to_string()
     };
     assert_eq!(style_at_caret(h.state()), "Normal");
 

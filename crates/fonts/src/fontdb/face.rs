@@ -83,7 +83,7 @@ pub struct FontFace {
     /// Average character width in font units (`OS/2.xAvgCharWidth`), half the em for an East
     /// Asian font, whose average a platform's text metrics report as its half-width cell rather
     /// than the full-width figure in the table. Word's automatic spacing between East Asian and
-    /// Latin text is half of it (see `wordcraft_layout::para::grid::auto_space`).
+    /// Latin text is half of it (see `werdenstekst_layout::para::grid::auto_space`).
     pub avg_char_width: f64,
     /// The shaper's view of the face, at the named instance's location for variable fonts.
     pub hb: harfrust::Font,

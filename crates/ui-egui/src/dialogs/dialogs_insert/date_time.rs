@@ -49,9 +49,9 @@ fn date_formats(language: &str) -> impl Iterator<Item = &'static str> + Clone + 
 /// times as labels.
 #[cfg(test)]
 pub(crate) fn date_time_previews_at(unix: u64) -> impl Iterator<Item = String> {
-    let offset = wordcraft_engine::cmd::local_offset_secs(unix);
+    let offset = werdenstekst_engine::cmd::local_offset_secs(unix);
     ["pt-BR", "en-US"].into_iter().flat_map(move |lang| {
-        date_formats(lang).map(move |picture| wordcraft_engine::cmd::insert::format_date_at_in(picture, Some(lang), unix, offset))
+        date_formats(lang).map(move |picture| werdenstekst_engine::cmd::insert::format_date_at_in(picture, Some(lang), unix, offset))
     })
 }
 
@@ -100,7 +100,7 @@ impl WordForm for DateTimeForm {
             Stack::new().show(ui, |ui, _| {
                 Text::new(word("Date formats:")).show(ui);
                 let mut formats = date_formats(&self.language);
-                let samples: Vec<String> = formats.clone().map(|p| wordcraft_engine::cmd::insert::format_date_in(p, Some(&self.language))).collect();
+                let samples: Vec<String> = formats.clone().map(|p| werdenstekst_engine::cmd::insert::format_date_in(p, Some(&self.language))).collect();
                 let current = formats.clone().position(|p| p == self.format);
                 if let Some(at) = list_index(ui, &word("Date formats:"), &samples, current).selected
                     && let Some(picture) = formats.nth(at)
@@ -165,7 +165,7 @@ mod tests {
         assert_eq!(&english[2..], &DATE_FORMATS[1..]);
         assert_eq!(portuguese.iter().filter(|picture| **picture == "dd/MM/yyyy").count(), 1);
 
-        let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Default::default());
+        let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), Default::default());
         app.ui.date_time_language = "en-US".into();
         assert_eq!(DateTimeForm::new(&app).format, "M/d/yyyy");
 

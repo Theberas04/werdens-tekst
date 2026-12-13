@@ -13,13 +13,13 @@ use craft::ui::primitives::ContentPainterCx;
 use craft::ui::primitives::textures::{Priority, Revision, TextureState, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails};
 use craft::ui::style::SurfaceKind;
 use egui::{Color32, ColorImage, Mesh, Rect, Shape, Stroke, StrokeKind, Ui, Vec2, pos2};
-use wordcraft_layout::DocLayout;
+use werdenstekst_layout::DocLayout;
 
 use super::{PrintPage, layout_key, preview_options};
 use crate::WordApp;
 
 /// The salt of the preview's thumbnail store.
-const SALT: &str = "wordcraft.print_preview";
+const SALT: &str = "werdenstekst.print_preview";
 
 /// The store the sheets are drawn into. Its side limit is the GPU's, so a sheet never asks for more than a
 /// texture can hold (#6284). A store keeps the options it was first made with, so the limit is part of the salt:
@@ -38,13 +38,13 @@ pub(super) fn inputs(app: &WordApp) -> Revision {
 pub(super) struct SheetSource<'a> {
     app: &'a WordApp,
     lay: &'a Arc<DocLayout>,
-    sheets: &'a [wordcraft_engine::print::Sheet],
+    sheets: &'a [werdenstekst_engine::print::Sheet],
     inputs: Revision,
 }
 
 impl<'a> SheetSource<'a> {
     /// A source over `sheets` of `lay`.
-    pub(super) fn new(app: &'a WordApp, lay: &'a Arc<DocLayout>, sheets: &'a [wordcraft_engine::print::Sheet]) -> Self {
+    pub(super) fn new(app: &'a WordApp, lay: &'a Arc<DocLayout>, sheets: &'a [werdenstekst_engine::print::Sheet]) -> Self {
         SheetSource { app, lay, sheets, inputs: inputs(app) }
     }
 }
@@ -70,7 +70,7 @@ impl ThumbSource<usize> for SheetSource<'_> {
             }
             let x0 = ((slot.x + (slot.width - pg.w * k) / 2.0) * scale).round() as i64;
             let y0 = ((slot.y + (slot.height - pg.h * k) / 2.0) * scale).round() as i64;
-            let page = wordcraft_render::render_page(&self.app.session.doc, pg, page_scale, &preview_options(self.app));
+            let page = werdenstekst_render::render_page(&self.app.session.doc, pg, page_scale, &preview_options(self.app));
             let straight = page.to_straight();
             composite_page(&mut image, &straight, (page.width as usize).max(1), x0, y0);
         }
@@ -163,7 +163,7 @@ fn band_with_pixel(min: f32, max: f32, clip_min: f32, clip_max: f32, scale: f32,
 /// the sheet pans.
 pub(super) fn show(app: &mut WordApp, ui: &mut Ui, lay: &Arc<DocLayout>) {
     let params = app.print.settings.params();
-    let sheets = match wordcraft_engine::print::sheets(&params, lay, app.session.current_pages(lay)) {
+    let sheets = match werdenstekst_engine::print::sheets(&params, lay, app.session.current_pages(lay)) {
         Ok(sheets) => sheets,
         Err(error) => {
             Text::new(error.to_string()).show(ui);
@@ -265,8 +265,8 @@ mod tests {
     use super::*;
 
     use serde_json::json;
-    use wordcraft_doc::{Document, Paragraph, Rgb, para_block};
-    use wordcraft_engine::Session;
+    use werdenstekst_doc::{Document, Paragraph, Rgb, para_block};
+    use werdenstekst_engine::Session;
 
     const PAPER: Rgb = Rgb(200, 10, 20);
 
@@ -285,7 +285,7 @@ mod tests {
     fn render_first_sheet(app: &WordApp, request: &ThumbRequest) -> ColorImage {
         let lay = app.session.print_layout(app.session.prefs.print_markup);
         let settings = app.print.settings.params();
-        let sheets = wordcraft_engine::print::sheets(&settings, &lay, app.session.current_pages(&lay)).unwrap();
+        let sheets = werdenstekst_engine::print::sheets(&settings, &lay, app.session.current_pages(&lay)).unwrap();
         let ThumbRender::Ready(image) = SheetSource::new(app, &lay, &sheets).render(&0, request) else {
             panic!("the sheet must render immediately");
         };

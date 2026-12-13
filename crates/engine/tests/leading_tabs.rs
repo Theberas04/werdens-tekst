@@ -1,7 +1,7 @@
 //! Original DOCX fixtures for ordinary tabs that wrap with their following word (#2531).
 
-use wordcraft_doc::{Document, Pos};
-use wordcraft_layout::{LayoutCache, LayoutOptions, layout};
+use werdenstekst_doc::{Document, Pos};
+use werdenstekst_layout::{LayoutCache, LayoutOptions, layout};
 
 fn input(text: &str, stops: &str) -> Vec<u8> {
     let props = r#"<w:rPr><w:rFonts w:ascii="Source Sans 3" w:hAnsi="Source Sans 3"/><w:sz w:val="28"/></w:rPr>"#;
@@ -23,12 +23,12 @@ fn input(text: &str, stops: &str) -> Vec<u8> {
 
 const NEAR_EDGE: &str = r#"<w:tab w:val="center" w:pos="5018"/><w:tab w:val="left" w:pos="8625"/>"#;
 
-fn positions(doc: &Document, text: &str) -> [wordcraft_geom::Point; 3] {
+fn positions(doc: &Document, text: &str) -> [werdenstekst_geom::Point; 3] {
     let l = layout(doc, &mut LayoutCache::new(), &LayoutOptions::default());
     assert_eq!(l.pages.len(), 1);
     [Pos::body(0, 2), Pos::body(0, text.len() + 2), Pos::body(1, 0)].map(|pos| {
         let caret = l.caret(&pos).unwrap();
-        wordcraft_geom::Point { x: caret.x, y: caret.top }
+        werdenstekst_geom::Point { x: caret.x, y: caret.top }
     })
 }
 
@@ -38,7 +38,7 @@ fn leading_left_tab_keeps_its_word_positioned_after_wrap_and_reopen() {
     // line of their own, where the first (centre) stop centres the word. Test with
     // the bundled face instead: the centre is independent of glyph widths.
     let text = "Synthetic greeting";
-    let mut doc = wordcraft_docx::read(&input(text, NEAR_EDGE)).unwrap();
+    let mut doc = werdenstekst_docx::read(&input(text, NEAR_EDGE)).unwrap();
     for _ in 0..3 {
         let para = doc.body[0].as_para().unwrap();
         assert_eq!(para.text, format!("\t\t{text}"));
@@ -49,7 +49,7 @@ fn leading_left_tab_keeps_its_word_positioned_after_wrap_and_reopen() {
         assert!((center - 322.9).abs() < 0.1, "greeting center {center}, start {start:?}, end {end:?}");
         assert!((following.x - 72.0).abs() < 0.01);
         assert!(following.y > start.y);
-        doc = wordcraft_docx::read(&wordcraft_docx::write(&doc).unwrap()).unwrap();
+        doc = werdenstekst_docx::read(&werdenstekst_docx::write(&doc).unwrap()).unwrap();
     }
 }
 
@@ -57,7 +57,7 @@ fn leading_left_tab_keeps_its_word_positioned_after_wrap_and_reopen() {
 fn leading_left_tabs_that_fit_keep_their_custom_stops() {
     let safe = r#"<w:tab w:val="left" w:pos="2160"/><w:tab w:val="left" w:pos="4320"/>"#;
     for (text, stops, expected) in [("Synthetic greeting", safe, 288.0), ("Hi", NEAR_EDGE, 503.25)] {
-        let doc = wordcraft_docx::read(&input(text, stops)).unwrap();
+        let doc = werdenstekst_docx::read(&input(text, stops)).unwrap();
         let [start, _, _] = positions(&doc, text);
         assert!((start.x - expected).abs() < 0.1, "{text:?}: {start:?}");
     }

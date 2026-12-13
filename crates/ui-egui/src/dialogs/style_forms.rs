@@ -47,13 +47,13 @@ impl ModifyStyleForm {
     fn read(app: &WordApp, id: &str) -> Option<ModifyStyleForm> {
         let st = app.session.doc.styles.get(id)?;
         let rc = app.session.doc.styles.resolve_char(
-            if st.kind == wordcraft_doc::StyleKind::Paragraph { Some(id) } else { None },
-            &wordcraft_doc::CharProps {
-                style: if st.kind == wordcraft_doc::StyleKind::Character { Some(id.into()) } else { None },
+            if st.kind == werdenstekst_doc::StyleKind::Paragraph { Some(id) } else { None },
+            &werdenstekst_doc::CharProps {
+                style: if st.kind == werdenstekst_doc::StyleKind::Character { Some(id.into()) } else { None },
                 ..Default::default()
             },
         );
-        let rp = app.session.doc.styles.resolve_para(&wordcraft_doc::ParaProps { style: Some(id.into()), ..Default::default() });
+        let rp = app.session.doc.styles.resolve_para(&werdenstekst_doc::ParaProps { style: Some(id.into()), ..Default::default() });
         let form = ModifyStyleForm {
             id: id.into(),
             name: st.name.clone(),
@@ -62,8 +62,8 @@ impl ModifyStyleForm {
             bold: rc.bold,
             italic: rc.italic,
             color: match rc.color {
-                wordcraft_doc::TextColor::Rgb(c) => c.hex(),
-                wordcraft_doc::TextColor::Auto => "auto".into(),
+                werdenstekst_doc::TextColor::Rgb(c) => c.hex(),
+                werdenstekst_doc::TextColor::Auto => "auto".into(),
             },
             before: f64::from(rp.space_before),
             after: f64::from(rp.space_after),
@@ -92,7 +92,7 @@ impl ModifyStyleForm {
         }
         // Automatic too, as the Font dialog sends it; an unparsable colour sends none.
         if w.is_none_or(|w| w.color != self.color)
-            && let Some(c) = wordcraft_doc::TextColor::parse(&self.color).and_then(|c| serde_json::to_value(c).ok())
+            && let Some(c) = werdenstekst_doc::TextColor::parse(&self.color).and_then(|c| serde_json::to_value(c).ok())
         {
             chr.insert("color".into(), c);
         }
@@ -385,12 +385,12 @@ fn new_settle(app: &mut WordApp, _: &Context, id: DialogId) -> Settle {
 
 #[cfg(test)]
 mod tests {
-    use wordcraft_doc::{Document, TextColor};
+    use werdenstekst_doc::{Document, TextColor};
 
     use super::*;
 
     fn app() -> WordApp {
-        WordApp::new(wordcraft_engine::Session::new(Document::new()), crate::Services::default())
+        WordApp::new(werdenstekst_engine::Session::new(Document::new()), crate::Services::default())
     }
 
     fn keys(v: &Value, part: &str) -> Vec<String> {
@@ -432,7 +432,7 @@ mod tests {
         a.run("styles.modify", form.params("Calibri")).unwrap();
         let st = a.session.doc.styles.get("Heading1").expect("Heading1");
         assert_eq!((st.chr.size, st.chr.bold), (Some(23.0), Some(false)));
-        assert_eq!(st.chr.color, Some(TextColor::Rgb(wordcraft_doc::Rgb(0, 255, 0))));
+        assert_eq!(st.chr.color, Some(TextColor::Rgb(werdenstekst_doc::Rgb(0, 255, 0))));
         assert_eq!((st.para.space_before, st.para.space_after), (Some(7.0), Some(9.0)));
         assert_eq!(st.chr.font, font, "the font was left alone");
     }

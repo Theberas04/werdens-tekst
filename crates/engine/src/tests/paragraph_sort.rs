@@ -1,8 +1,8 @@
 use super::{run, text};
 use crate::Session;
 use serde_json::json;
-use wordcraft_doc::section::{SectionProps, SectionStart};
-use wordcraft_doc::{Document, Path, StoryRef};
+use werdenstekst_doc::section::{SectionProps, SectionStart};
+use werdenstekst_doc::{Document, Path, StoryRef};
 
 /// Original section-boundary reproduction: sorting must not move the page setup onto other text.
 #[test]

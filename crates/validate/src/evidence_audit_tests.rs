@@ -1,4 +1,4 @@
-//! Pure-Rust machine-checked evidence-grading verifier for `wordcraft-validate`.
+//! Pure-Rust machine-checked evidence-grading verifier for `werdenstekst-validate`.
 //!
 //! Validates `RULES ∪ SITE_GRADES ∪ DOCTYPE_CELLS` against the parallel `PROVENANCE` table
 //! and the typed run records in `corpus/evidence.json` (joining strictly on registry IDs and
@@ -2373,7 +2373,7 @@ fn unique_temp_dir(label: &str) -> TempDirGuard {
     static SEQ: AtomicU64 = AtomicU64::new(0);
     let seq = SEQ.fetch_add(1, Ordering::Relaxed);
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
-    let raw_dir = std::env::temp_dir().join(format!("wordcraft-validate-{label}-{}-{nanos}-{seq}", std::process::id()));
+    let raw_dir = std::env::temp_dir().join(format!("werdenstekst-validate-{label}-{}-{nanos}-{seq}", std::process::id()));
     let dir = std::path::absolute(&raw_dir).unwrap();
     assert!(dir.is_absolute(), "sandbox temp dir must be absolute: {}", dir.display());
     std::fs::create_dir_all(&dir).unwrap();
@@ -2393,7 +2393,7 @@ fn init_temp_git_repo(repo_root: &Path) {
     let reported_root = std::fs::canonicalize(git_root).unwrap();
     let expected_root = std::fs::canonicalize(repo_root).unwrap();
     assert_eq!(reported_root, expected_root, "temporary git repo must resolve to its own root before staging");
-    let empty_hooks = git_root.join(".git").join("wordcraft-empty-hooks");
+    let empty_hooks = git_root.join(".git").join("werdenstekst-empty-hooks");
     assert!(empty_hooks.is_absolute(), "empty hooks path must be absolute: {}", empty_hooks.display());
     std::fs::create_dir(&empty_hooks).unwrap();
     let empty_hooks_arg = empty_hooks.to_str().expect("temp hooks path must be UTF-8");
@@ -2404,7 +2404,7 @@ fn init_temp_git_repo(repo_root: &Path) {
 fn commit_test_git(repo_root: &Path, message: &str) {
     run_test_git(
         repo_root,
-        &["-c", "user.name=WordCraft Test", "-c", "user.email=test@wordcraft.invalid", "-c", "commit.gpgsign=false", "commit", "-m", message],
+        &["-c", "user.name=Werdens Tekst Test", "-c", "user.email=test@werdenstekst.invalid", "-c", "commit.gpgsign=false", "commit", "-m", message],
     );
 }
 
@@ -2513,8 +2513,8 @@ fn verify_child_test_output(out: &std::process::Output, marker: &str) -> Result<
 
 #[test]
 fn mutation_anchored_fixture_ignores_inherited_git_env_overrides() {
-    const CHILD_ENV: &str = "WORDCRAFT_VALIDATE_GIT_ENV_CHILD";
-    const CHILD_DONE_MARKER: &str = "WORDCRAFT_VALIDATE_GIT_ENV_CHILD_VERIFIED";
+    const CHILD_ENV: &str = "WERDENSTEKST_VALIDATE_GIT_ENV_CHILD";
+    const CHILD_DONE_MARKER: &str = "WERDENSTEKST_VALIDATE_GIT_ENV_CHILD_VERIFIED";
 
     let cmd = git_command(Path::new(env!("CARGO_MANIFEST_DIR")));
     let removed: HashSet<&str> = cmd.get_envs().filter_map(|(k, v)| v.is_none().then(|| k.to_str()).flatten()).collect();
@@ -2566,10 +2566,10 @@ fn mutation_anchored_fixture_ignores_inherited_git_env_overrides() {
 
 #[test]
 fn mutation_child_test_verification_rejects_vacuous_exit_zero_filter() {
-    const MARKER: &str = "WORDCRAFT_VALIDATE_GIT_ENV_CHILD_VERIFIED";
+    const MARKER: &str = "WERDENSTEKST_VALIDATE_GIT_ENV_CHILD_VERIFIED";
 
     let stale_out = Command::new(std::env::current_exe().unwrap())
-        .env("WORDCRAFT_VALIDATE_GIT_ENV_CHILD", "1")
+        .env("WERDENSTEKST_VALIDATE_GIT_ENV_CHILD", "1")
         .args(["--exact", "evidence_audit_tests::nonexistent_stale_child_test", "--nocapture"])
         .output()
         .unwrap();
@@ -2745,8 +2745,8 @@ fn mutation_anchored_fixture_ignores_git_replace_refs() {
 
 #[test]
 fn mutation_check_registry_loads_fresh_checkout_index_per_call() {
-    const CHILD_ENV: &str = "WORDCRAFT_VALIDATE_FRESH_INDEX_CHILD";
-    const CHILD_DONE_MARKER: &str = "WORDCRAFT_VALIDATE_FRESH_INDEX_CHILD_VERIFIED";
+    const CHILD_ENV: &str = "WERDENSTEKST_VALIDATE_FRESH_INDEX_CHILD";
+    const CHILD_DONE_MARKER: &str = "WERDENSTEKST_VALIDATE_FRESH_INDEX_CHILD_VERIFIED";
 
     if std::env::var_os(CHILD_ENV).is_some() {
         let live_root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -2821,8 +2821,8 @@ fn write_git_config_hooks_path(dir: &Path, config_file: &Path, hooks_dir: &Path)
 
 #[test]
 fn mutation_temp_git_repo_ignores_developer_hooks() {
-    const CHILD_ENV: &str = "WORDCRAFT_VALIDATE_HOOKS_CHILD";
-    const CHILD_DONE_MARKER: &str = "WORDCRAFT_VALIDATE_HOOKS_CHILD_VERIFIED";
+    const CHILD_ENV: &str = "WERDENSTEKST_VALIDATE_HOOKS_CHILD";
+    const CHILD_DONE_MARKER: &str = "WERDENSTEKST_VALIDATE_HOOKS_CHILD_VERIFIED";
     const HOOK_REJECT_MSG: &str = "hostile developer hook rejected synthetic commit";
 
     if std::env::var_os(CHILD_ENV).is_some() {
@@ -2839,9 +2839,9 @@ fn mutation_temp_git_repo_ignores_developer_hooks() {
             let rejected = git_command(&raw_repo)
                 .args([
                     "-c",
-                    "user.name=WordCraft Test",
+                    "user.name=Werdens Tekst Test",
                     "-c",
-                    "user.email=test@wordcraft.invalid",
+                    "user.email=test@werdenstekst.invalid",
                     "-c",
                     "commit.gpgsign=false",
                     "commit",
@@ -2911,8 +2911,8 @@ fn mutation_temp_git_repo_ignores_developer_hooks() {
 
 #[test]
 fn mutation_sandbox_temp_dir_is_absolute_under_relative_tmpdir() {
-    const CHILD_ENV: &str = "WORDCRAFT_VALIDATE_REL_TMPDIR_CHILD";
-    const CHILD_DONE_MARKER: &str = "WORDCRAFT_VALIDATE_REL_TMPDIR_CHILD_VERIFIED";
+    const CHILD_ENV: &str = "WERDENSTEKST_VALIDATE_REL_TMPDIR_CHILD";
+    const CHILD_DONE_MARKER: &str = "WERDENSTEKST_VALIDATE_REL_TMPDIR_CHILD_VERIFIED";
 
     if std::env::var_os(CHILD_ENV).is_some() {
         #[cfg(unix)]
@@ -2956,8 +2956,8 @@ fn mutation_sandbox_temp_dir_is_absolute_under_relative_tmpdir() {
 
 #[test]
 fn mutation_temp_git_repo_hooks_config_handles_hash_in_sandbox_path() {
-    const CHILD_ENV: &str = "WORDCRAFT_VALIDATE_HASH_TMPDIR_CHILD";
-    const CHILD_DONE_MARKER: &str = "WORDCRAFT_VALIDATE_HASH_TMPDIR_CHILD_VERIFIED";
+    const CHILD_ENV: &str = "WERDENSTEKST_VALIDATE_HASH_TMPDIR_CHILD";
+    const CHILD_DONE_MARKER: &str = "WERDENSTEKST_VALIDATE_HASH_TMPDIR_CHILD_VERIFIED";
 
     if std::env::var_os(CHILD_ENV).is_some() {
         assert!(std::env::temp_dir().to_string_lossy().contains('#'), "sanity: child temp_dir must contain '#': {}", std::env::temp_dir().display());
@@ -2982,7 +2982,7 @@ fn mutation_temp_git_repo_hooks_config_handles_hash_in_sandbox_path() {
     }
 
     let outer = unique_temp_dir("hash-tmpdir-parent");
-    let hash_tmp = outer.0.join("wordcraft#test");
+    let hash_tmp = outer.0.join("werdenstekst#test");
     std::fs::create_dir_all(&hash_tmp).unwrap();
 
     let mut cmd = Command::new(std::env::current_exe().unwrap());

@@ -101,7 +101,7 @@ fn no_break_after_a_picture_or_a_marker_before_its_word() {
 fn a_zero_size_object_keeps_its_break() {
     // A hidden picture takes no room on the line (a 0x0 cluster, like a floating object's anchor):
     // it isn't part of the word after it, so the word wraps alone and the object stays on line 1.
-    let hidden = wordcraft_doc::para::Float { hidden: true, ..Default::default() };
+    let hidden = werdenstekst_doc::para::Float { hidden: true, ..Default::default() };
     let objects = [(0, picture(175.0, 20.0, Default::default())), (1, picture(40.0, 20.0, hidden))];
     let got = lines_of(" Glued", &objects, Some(200.0));
     assert_eq!(got, ["O_O", "TTTTT"], "{got:?}");

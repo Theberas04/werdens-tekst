@@ -32,7 +32,7 @@ pub enum FieldKind {
     Plain,
 }
 
-/// The fields WordCraft computes, by category: (name, category, description).
+/// The fields Werdens Tekst computes, by category: (name, category, description).
 pub const FIELDS: &[(&str, &str, &str)] = &[
     ("CREATEDATE", "Date and Time", "When this document was first created"),
     ("DATE", "Date and Time", "The date it is today"),
@@ -224,7 +224,7 @@ impl FieldForm {
                     .styles
                     .styles
                     .iter()
-                    .filter(|s| matches!(s.kind, wordcraft_doc::StyleKind::Paragraph | wordcraft_doc::StyleKind::Character) && !s.hidden)
+                    .filter(|s| matches!(s.kind, werdenstekst_doc::StyleKind::Paragraph | werdenstekst_doc::StyleKind::Character) && !s.hidden)
                     .map(|s| s.name.clone())
                     .collect();
                 v.sort_by_key(|n| n.to_lowercase());
@@ -327,7 +327,7 @@ impl FieldForm {
         if !self.codes {
             self.code = self.instruction();
         } else if takes_text_format(&self.name)
-            && (wordcraft_layout::fields::field_name(&self.code) == self.name || self.name == "MERGEFIELD" && is_merge_field(&self.code))
+            && (werdenstekst_layout::fields::field_name(&self.code) == self.name || self.name == "MERGEFIELD" && is_merge_field(&self.code))
         {
             self.typed_text_formats = text_formats(&self.code);
             self.text_format = self.typed_text_formats.last().copied().unwrap_or_default().to_string();
@@ -341,7 +341,7 @@ impl FieldForm {
         if code.is_empty() || code.len() > 4096 {
             return None;
         }
-        let name = wordcraft_layout::fields::field_name(&code);
+        let name = werdenstekst_layout::fields::field_name(&code);
         Some(if name == "MERGEFIELD" || is_merge_field(&code) {
             json!({"instr": code, "result": format!("«{}»", merge_field_name(&code))})
         } else {
@@ -380,7 +380,7 @@ impl FieldForm {
                 let formats: Vec<_> = std::iter::once("").chain(DATE_FORMATS.iter().copied()).collect();
                 let samples = formats
                     .iter()
-                    .map(|p| if p.is_empty() { tl!("Default (field language)").to_string() } else { wordcraft_engine::cmd::insert::format_date(p) })
+                    .map(|p| if p.is_empty() { tl!("Default (field language)").to_string() } else { werdenstekst_engine::cmd::insert::format_date(p) })
                     .collect::<Vec<_>>();
                 let current = formats.iter().position(|p| *p == self.date_format.trim());
                 if let Some(at) = list_index(ui, &word("Date formats:"), &samples, current).selected

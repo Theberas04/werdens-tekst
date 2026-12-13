@@ -3,7 +3,7 @@ use craft::pages::{DocumentGrid, GridKind, MAX_GRID_COUNT, Margins, Orientation,
 use craft::ui::contract::Bind;
 use craft::ui::dialog::{DialogId, DialogResult, DialogStack, HeldAnswer, HeldOk, StackDialog, dialog_id};
 use craft::ui::runtime::env::{Label, UnitKind};
-use wordcraft_doc::section::{DocGridType, PageVAlign};
+use werdenstekst_doc::section::{DocGridType, PageVAlign};
 
 use super::host::{DialogHooks, Settle, open_with, run_as_one_step};
 use super::{Value, WordApp};
@@ -36,7 +36,7 @@ pub(super) fn page_layout_commands(
     m: (f32, f32, f32, f32),
     gutter: f32,
 ) -> Result<Vec<(String, Value)>, &'static str> {
-    use wordcraft_engine::cmd::page::{MARGINS_DONT_FIT, margins_fit, sect};
+    use werdenstekst_engine::cmd::page::{MARGINS_DONT_FIT, margins_fit, sect};
     let cur = sect(&app.session);
     let kept = |shown: f32, now: f32| landscape == cur.landscape && now < 0.0 && shown == now;
     let (keep_top, keep_bottom) = (kept(m.0, cur.margin_top), kept(m.1, cur.margin_bottom));
@@ -115,7 +115,7 @@ fn grid_name(kind: GridKind) -> &'static str {
 
 /// The setup of the section holding the caret, in points.
 fn read_setup(app: &WordApp) -> PageSetup {
-    let sp = wordcraft_engine::cmd::page::sect(&app.session);
+    let sp = werdenstekst_engine::cmd::page::sect(&app.session);
     let kind = match sp.doc_grid.map(|g| g.kind) {
         Some(DocGridType::Lines) => GridKind::Lines,
         Some(DocGridType::LinesAndChars) => GridKind::LinesAndChars,
@@ -192,7 +192,7 @@ impl StackDialog for PageSetupHost {
 
 /// The commands for the setup OK filed, as one undo step.
 fn apply(app: &mut WordApp, setup: &PageSetup, was: &PageSetup) -> Result<(), String> {
-    use wordcraft_engine::cmd::page::sect;
+    use werdenstekst_engine::cmd::page::sect;
     let size = |s: &PageSetup| (s.width as f32, s.height as f32);
     let m = &setup.margins;
     let landscape = setup.orientation == Orientation::Landscape;

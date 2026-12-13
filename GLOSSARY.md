@@ -1,4 +1,4 @@
-# WordCraft
+# Werdens Tekst
 
 A clean-room, Rust-native word processor. These are the words its interface, docs and code use for
 the same things.
@@ -6,7 +6,7 @@ the same things.
 ## Languages and proofing
 
 **Interface language**:
-The language of WordCraft's own menus, buttons and messages.
+The language of Werdens Tekst's own menus, buttons and messages.
 _Avoid_: Display language, UI locale
 
 **Proofing language**:
@@ -21,7 +21,7 @@ _Avoid_: Dictionary download, language data (that is the embedded data)
 
 **Language list**:
 The proofing languages offered in Set Proofing Language, Review › Language and the status bar's
-menu: the languages WordCraft names, plus those of every installed (and, in Set Proofing Language,
+menu: the languages Werdens Tekst names, plus those of every installed (and, in Set Proofing Language,
 every available) Language pack, each once.
 _Avoid_: Language menu (that is only one of the places it is shown)
 
@@ -96,11 +96,11 @@ _Avoid_: Close guard, save dialog, unsaved-changes dialog
 ## Fonts
 
 **Bundled font**:
-A font that ships inside WordCraft, so every build and platform has it.
+A font that ships inside Werdens Tekst, so every build and platform has it.
 _Avoid_: Built-in font, embedded font (that is a font saved inside a document)
 
 **Installed font**:
-A font on the user's own machine, which WordCraft reads but does not ship.
+A font on the user's own machine, which Werdens Tekst reads but does not ship.
 _Avoid_: System font, local font
 
 **Missing font**:
@@ -108,5 +108,5 @@ A font a document names that is neither bundled nor installed, so it is drawn wi
 _Avoid_: Unavailable font, unknown font
 
 **Default font**:
-The font new documents created in WordCraft use for body text and headings.
+The font new documents created in Werdens Tekst use for body text and headings.
 _Avoid_: Normal font, theme font (a document's theme fonts may differ)

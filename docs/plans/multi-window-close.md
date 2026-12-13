@@ -16,12 +16,12 @@ its own PR.
   events per child, so three-window tests can target one child.
 - Not in scope: the cursor on non-root windows (C5-5, `cursor::image_target`) gets its own issue.
 
-## 3. Repin craft-libs in WordCraft
+## 3. Repin craft-libs in Werdens Tekst
 
 Brings storytold/craft-libs#3290 (one modal stack across windows) and the changes above. Stage 3 of #7671
 does this repin.
 
-## 4. WordCraft PR (Fixes #7822)
+## 4. Werdens Tekst PR (Fixes #7822)
 
 Code is in `crates/ui-egui/src/` unless noted.
 
@@ -39,8 +39,8 @@ Code is in `crates/ui-egui/src/` unless noted.
 
 Tests: the table in the specification, in `windows/tests.rs` and `documents.rs`.
 
-Checks: `cargo fmt --all --check`, `cargo clippy -p wordcraft-ui-egui --all-targets -- -D warnings`,
-`cargo test -p wordcraft-ui-egui`, `cargo xtask layers`, `cargo xtask wasm`.
+Checks: `cargo fmt --all --check`, `cargo clippy -p werdenstekst-ui-egui --all-targets -- -D warnings`,
+`cargo test -p werdenstekst-ui-egui`, `cargo xtask layers`, `cargo xtask wasm`.
 
 Real-window checks before step 4 merges: KDE Wayland; Windows; GNOME (requested on craft-libs#584); macOS
 through CI plus a confirmation request in the PR. The release waits for this on all platforms.

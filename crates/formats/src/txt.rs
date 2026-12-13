@@ -4,9 +4,9 @@
 //! Export writes UTF-8 with CRLF line ends; list paragraphs get their label and a tab, table
 //! cells are separated by tabs.
 
-use wordcraft_doc::{Document, Paragraph, para_block};
+use werdenstekst_doc::{Document, Paragraph, para_block};
 
-pub use wordcraft_doc::encoding::cp1252;
+pub use werdenstekst_doc::encoding::cp1252;
 
 use crate::model::{FBlock, ListCounter, from_doc};
 
@@ -36,7 +36,7 @@ fn decode_utf32_bom(b: &[u8]) -> Option<String> {
     b.strip_prefix(UTF32_BE_BOM).map(|rest| utf32(rest, false))
 }
 
-// Detection is shared with the other Craft apps. WordCraft's `cp1252` and encoding_rs agree on
+// Detection is shared with the other Craft apps. Werdens Tekst's `cp1252` and encoding_rs agree on
 // every byte (pinned by `legacy_oracle_tests`), so a Windows-1252 guess needs no local mapping.
 pub use craft_mime::detect::legacy;
 
@@ -87,7 +87,7 @@ pub fn import(bytes: &[u8]) -> Document {
 }
 
 /// [`import`] onto `page`: plain text gives no page size (#1381).
-pub fn import_on(bytes: &[u8], page: &wordcraft_doc::SectionProps) -> Document {
+pub fn import_on(bytes: &[u8], page: &werdenstekst_doc::SectionProps) -> Document {
     let mut doc = import(bytes);
     doc.last_section = page.clone();
     doc
@@ -148,7 +148,7 @@ fn blocks_text(blocks: &[FBlock], out: &mut Vec<String>, lists: &mut ListCounter
 
 /// UTF-8 text, CRLF line ends.
 pub fn export(doc: &Document) -> Vec<u8> {
-    let Ok(shared) = wordcraft_docx::to_shared_model(doc) else {
+    let Ok(shared) = werdenstekst_docx::to_shared_model(doc) else {
         return Vec::new();
     };
     let flow = from_doc(&shared);
@@ -161,8 +161,8 @@ pub fn export(doc: &Document) -> Vec<u8> {
 mod tests {
     use super::*;
     use crate::model::{Cell, Fmt, Para};
-    use wordcraft_doc::para::{COLUMN_BREAK, LINE_BREAK, PAGE_BREAK};
-    use wordcraft_doc::{Block, CharProps, Paragraph, SectionProps, Table, para_block};
+    use werdenstekst_doc::para::{COLUMN_BREAK, LINE_BREAK, PAGE_BREAK};
+    use werdenstekst_doc::{Block, CharProps, Paragraph, SectionProps, Table, para_block};
 
     #[test]
     fn test_utf32_bom_decode_and_sniffing() {
@@ -200,9 +200,9 @@ mod tests {
     }
 
     #[test]
-    fn imported_vertical_tab_round_trips_as_docx_line_break() -> Result<(), wordcraft_docx::DocxError> {
+    fn imported_vertical_tab_round_trips_as_docx_line_break() -> Result<(), werdenstekst_docx::DocxError> {
         let doc = import(b"A\x0BB\nC");
-        let reopened = wordcraft_docx::read(&wordcraft_docx::write(&doc)?)?;
+        let reopened = werdenstekst_docx::read(&werdenstekst_docx::write(&doc)?)?;
         let first = format!("A{LINE_BREAK}B");
         assert_eq!(reopened.body.len(), 2);
         assert_eq!(reopened.body[0].as_para().map(|p| p.text.as_str()), Some(first.as_str()));

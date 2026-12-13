@@ -117,7 +117,7 @@ const RESETS: [Reset; 24] = [
 ];
 
 /// Clear `resets` in `a..b` of `para` (bytes), and in its mark when `mark`.
-fn clear_resets(para: &mut wordcraft_doc::Paragraph, a: usize, b: usize, mark: bool, resets: &[fn(&mut CharProps)]) -> Result<(), CmdError> {
+fn clear_resets(para: &mut werdenstekst_doc::Paragraph, a: usize, b: usize, mark: bool, resets: &[fn(&mut CharProps)]) -> Result<(), CmdError> {
     if resets.is_empty() {
         return Ok(());
     }
@@ -280,7 +280,7 @@ fn deserialize_strict<T: serde::de::DeserializeOwned>(section: &str, v: &Value) 
         if let Some(stops) = stops.and_then(Value::as_array) {
             for (i, stop) in stops.iter().enumerate() {
                 let stop_path = format!("{fill_path}.stops[{i}]");
-                <wordcraft_doc::wordart::GradStop as serde::Deserialize>::deserialize(StrictDe { value: stop, path: stop_path.clone() })
+                <werdenstekst_doc::wordart::GradStop as serde::Deserialize>::deserialize(StrictDe { value: stop, path: stop_path.clone() })
                     .map_err(|e| with_path(&stop_path, e))?;
             }
         }

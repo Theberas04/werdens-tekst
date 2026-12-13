@@ -1,5 +1,5 @@
-//! WordCraft's MCP server: the shared `craft_mcp_server` core (JSON-RPC framing, the lifecycle,
-//! `tools/*` and `resources/*`) around WordCraft's own tools, resources and instructions.
+//! Werdens Tekst's MCP server: the shared `craft_mcp_server` core (JSON-RPC framing, the lifecycle,
+//! `tools/*` and `resources/*`) around Werdens Tekst's own tools, resources and instructions.
 
 #[cfg(test)]
 use std::io::Read;
@@ -14,7 +14,7 @@ use crate::tools::{call_tool, tool_definitions};
 /// The MCP revision we implement.
 pub use craft_mcp_server::PROTOCOL_VERSION;
 
-const INSTRUCTIONS: &str = "WordCraft is a word processor (a Microsoft Word clone). Every action is a command: find ids and \
+const INSTRUCTIONS: &str = "Werdens Tekst is a word processor (a Microsoft Word clone). Every action is a command: find ids and \
 parameters with list_commands and run them with execute (or several with batch). Positions are \
 {story:\"body\", path:[block,(row,cell,block)...], off:byteOffset}. Typical flow: new_document → type_text \
 \"Hello\" → execute text.newParagraph → execute para.style {style:\"Heading 1\"} → select_text {text:\"Hello\"} → \
@@ -24,8 +24,8 @@ list_documents gives their ids, and `doc` on execute, batch and the other docume
 without switching.";
 
 /// Resource URIs.
-pub const DOC_URI: &str = "wordcraft://document";
-pub const COMMANDS_URI: &str = "wordcraft://commands";
+pub const DOC_URI: &str = "werdenstekst://document";
+pub const COMMANDS_URI: &str = "werdenstekst://commands";
 
 /// Longest request line accepted on stdin.
 pub const MAX_REQUEST_LINE: usize = 1 << 20;
@@ -72,15 +72,15 @@ pub(crate) fn read_bounded_line(reader: &mut impl BufRead, max: usize) -> std::i
     String::from_utf8(buf).map(BoundedLine::Line).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 
-/// WordCraft's tools, resources and instructions over one backend, for the shared server.
-struct WordcraftTools {
+/// Werdens Tekst's tools, resources and instructions over one backend, for the shared server.
+struct WerdensTekstTools {
     backend: Box<dyn Backend>,
 }
 
-impl Tools for WordcraftTools {
+impl Tools for WerdensTekstTools {
     fn instructions(&self) -> String {
         format!(
-            "{INSTRUCTIONS} Backend: {}. Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft",
+            "{INSTRUCTIONS} Backend: {}. Community: https://github.com/Theberas04/werdens-tekst · https://github.com/Theberas04/werdens-tekst · https://github.com/Theberas04/werdens-tekst",
             self.backend.describe()
         )
     }
@@ -119,19 +119,19 @@ impl Tools for WordcraftTools {
 
 /// An MCP server bound to one backend.
 pub struct Server {
-    inner: craft_mcp_server::Server<WordcraftTools>,
+    inner: craft_mcp_server::Server<WerdensTekstTools>,
 }
 
 impl Server {
     pub fn new(backend: Box<dyn Backend>) -> Self {
-        let info = Info { name: "wordcraft", title: "WordCraft", version: env!("CARGO_PKG_VERSION"), max_line: MAX_REQUEST_LINE };
+        let info = Info { name: "werdenstekst", title: "Werdens Tekst", version: env!("CARGO_PKG_VERSION"), max_line: MAX_REQUEST_LINE };
         let options = Options {
-            website_url: Some("https://getartcraft.com/apps/wordcraft".into()),
+            website_url: Some("https://github.com/Theberas04/werdens-tekst".into()),
             // Clients read every tool failure from the result, as before the shared core.
             tool_errors_as_results: true,
             strict_request_ids: true,
         };
-        Self { inner: craft_mcp_server::Server::new(info, WordcraftTools { backend }).with_options(options) }
+        Self { inner: craft_mcp_server::Server::new(info, WerdensTekstTools { backend }).with_options(options) }
     }
 
     pub fn backend(&mut self) -> &mut dyn Backend {
@@ -199,7 +199,7 @@ impl Server {
     }
 }
 
-/// Drop the top-level `tools/call` arguments a tool's schema does not declare, as WordCraft's
+/// Drop the top-level `tools/call` arguments a tool's schema does not declare, as Werdens Tekst's
 /// hand-written server did before the shared core (#6972). The shared core refuses them, but the
 /// advertised schemas leave the argument object open, so a client following the schema could send
 /// one and have a call that worked before refused. Arguments the schema does declare are still

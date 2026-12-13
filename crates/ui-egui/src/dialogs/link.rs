@@ -100,7 +100,7 @@ fn settle(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Settle {
 /// so the placeholder is never written. lean: still editable, craft-libs has no read-only field;
 /// text typed over the placeholder is not applied, and `insert.link` says so on the status line (#8541).
 fn display_text(app: &WordApp) -> String {
-    if wordcraft_engine::cmd::insert::selection_is_one_line(&app.session) {
+    if werdenstekst_engine::cmd::insert::selection_is_one_line(&app.session) {
         app.session.selected_text()
     } else {
         tl!("<<Selection in document>>").to_string()

@@ -6,13 +6,13 @@ use craft::ui::contract::{Common, Component, Cx, MeasureCx, PaintUi, Role, Show}
 use craft::ui::primitives::{PaintShape, StrokeWidth};
 use craft::ui::style::{ComponentStyle, StyleColor, StyleCx};
 use egui::{CornerRadius, Rect, Response, Ui};
-use wordcraft_doc::{InlineObject, Pos};
+use werdenstekst_doc::{InlineObject, Pos};
 
 use super::{DocLayout, WordApp, page_doc, screen_rects};
 
 /// An active balloon puts the caret on its start marker. Match the other marker by id so a
 /// neighbouring comment on the same line keeps its ordinary shading.
-pub(super) fn ranges(app: &WordApp, layout: &DocLayout) -> Vec<(usize, wordcraft_geom::Rect)> {
+pub(super) fn ranges(app: &WordApp, layout: &DocLayout) -> Vec<(usize, werdenstekst_geom::Rect)> {
     let session = &app.session;
     if !session.balloons_shown() || !session.prefs.markup.comments {
         return Vec::new();
@@ -112,8 +112,8 @@ mod tests {
     use super::*;
     use crate::canvas::{pages::shown_layout, preview_sel, select_balloon};
     use serde_json::json;
-    use wordcraft_doc::Document;
-    use wordcraft_engine::{Selection, Session};
+    use werdenstekst_doc::Document;
+    use werdenstekst_engine::{Selection, Session};
 
     #[test]
     fn selected_comment_outline_follows_its_markers_in_a_table_preview() {
@@ -138,7 +138,7 @@ mod tests {
         assert_eq!(para.plain_text(), "Amber after");
         assert!(matches!(para.object_at(0), Some(InlineObject::CommentStart { id: marker }) if *marker == id));
         assert!(shown.para_at(&anchor).unwrap().object_at(anchor.off).is_none(), "the original path and offset no longer name the marker");
-        let end_offset = wordcraft_doc::para::OBJ.len_utf8() + "Amber".len();
+        let end_offset = werdenstekst_doc::para::OBJ.len_utf8() + "Amber".len();
         assert!(matches!(para.object_at(end_offset), Some(InlineObject::CommentEnd { id: marker }) if *marker == id));
         let end = Pos { off: end_offset, ..moved.clone() };
         let expected = preview.selection_rects(shown, &moved, &end, app.session.page_hint);

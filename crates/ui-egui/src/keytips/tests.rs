@@ -1,7 +1,7 @@
 use super::*;
 
 fn app() -> WordApp {
-    WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default())
+    WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default())
 }
 
 fn key_event(key: egui::Key, pressed: bool, modifiers: egui::Modifiers) -> egui::Event {
@@ -56,7 +56,7 @@ fn every_keytip_command_is_registered() {
     // when the Word feature catalog lists them (the ribbon shows them too); `ui.*` commands are
     // the app's own (`WordApp::run`).
     let a = app();
-    let catalog: Vec<&str> = wordcraft_engine::catalog::entries().into_iter().map(|e| e.3).collect();
+    let catalog: Vec<&str> = werdenstekst_engine::catalog::entries().into_iter().map(|e| e.3).collect();
     let mut missing = Vec::new();
     for (tab, _) in TAB_LETTERS.iter().chain(&TABLE_TAB_LETTERS) {
         for ctrl in controls(tab) {
@@ -90,7 +90,7 @@ fn accept_and_reject_keytips_move_to_the_next_change() {
         }
         let ctrl = controls("Review").into_iter().find(|c| c.tip == tip).unwrap();
         a.run(&ctrl.command.id, ctrl.command.params.clone()).unwrap();
-        assert_eq!(a.session.doc.plain_text(wordcraft_doc::StoryRef::Body), text, "{tip}");
+        assert_eq!(a.session.doc.plain_text(werdenstekst_doc::StoryRef::Body), text, "{tip}");
         let (s, e) = a.session.sel.ordered();
         assert_eq!((s.off, e.off), (text.len() - 4, text.len()), "{tip}: the insertion at the end is selected");
     }
@@ -145,7 +145,7 @@ fn a_menu_buttons_keytip_does_not_depend_on_the_language() {
     }
 
     let mut h = harness(app());
-    h.ctx.add_glyph_rasterizer(egui::GlyphRasterizer::new("wordcraft::keytips::pseudo_markers", |request| {
+    h.ctx.add_glyph_rasterizer(egui::GlyphRasterizer::new("werdenstekst::keytips::pseudo_markers", |request| {
         matches!(request.cluster, "⟦" | "⟧").then(|| egui::RasterizedGlyph {
             bitmap: egui::GlyphBitmap {
                 image: egui::ColorImage::new([1, 1], vec![egui::Color32::WHITE]),
@@ -277,7 +277,7 @@ fn the_legacy_hint_hangs_under_the_slim_bar_without_a_ribbon() {
     h.input_mut().events.extend([key_event(egui::Key::U, true, egui::Modifiers::NONE), egui::Event::Text("u".into())]);
     crate::test_harness::frames(&mut h, 3);
     assert!(!h.state().session.view.full_screen_view, "Alt/F10, V, U leaves Full Screen View");
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "no letter typed into the document");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "no letter typed into the document");
 }
 
 fn painted_texts(shapes: &[egui::epaint::ClippedShape]) -> Vec<String> {
@@ -353,7 +353,7 @@ fn long_qat_badges_wait_for_the_complete_number_and_escape_cancels() {
     crate::test_harness::frames(&mut h, 3);
     assert!(bold(&mut h), "001 runs Bold");
     assert!(!h.state().keytips_active, "completing 001 ends keytips");
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "QAT digits never type into the document");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "QAT digits never type into the document");
 
     h.input_mut().events.push(key_event(egui::Key::F10, true, egui::Modifiers::NONE));
     crate::test_harness::frame(&mut h);
@@ -377,7 +377,7 @@ fn long_qat_badges_wait_for_the_complete_number_and_escape_cancels() {
         true,
         "after Escape, F10 then 1 runs the first button"
     );
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "no keytip digit typed into the document");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "no keytip digit typed into the document");
 
     // Verify production `craft::menu::Keytips` assigns distinct, prefix-free digit badges across
     // single- and multi-digit QAT lengths without any test-only label helper.
@@ -440,7 +440,7 @@ fn alt_then_q_opens_search() {
     crate::test_harness::frames(&mut h, 2);
     assert!(!h.state().keytips_active, "Q ends keytips");
     assert!(crate::chrome::search::is_open(h.state()), "F10, Q opens Search");
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "Q does not type into the document");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "Q does not type into the document");
 
     // On non-macOS, a bare Alt tap followed by Q opens Search without typing into the document.
     if !cfg!(target_os = "macos") {
@@ -460,7 +460,7 @@ fn alt_then_q_opens_search() {
         crate::test_harness::frames(&mut h, 2);
         assert!(!h.state().keytips_active, "Q ends keytips after bare Alt");
         assert!(crate::chrome::search::is_open(h.state()), "Alt, Q opens Search");
-        assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "Alt, Q does not type into the document");
+        assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "Alt, Q does not type into the document");
     }
 
     // With Backstage open, Q does not open Search behind it.
@@ -521,14 +521,14 @@ fn table_keytips_ignore_outside_table_and_unclaimed_j_prefix() {
     h.input_mut().events.extend([key_event(egui::Key::L, true, egui::Modifiers::NONE), egui::Event::Text("l".into())]);
     crate::test_harness::frame(&mut h);
     assert_eq!(h.state().ui.tab, "Home", "J, L outside a table must not open Table Layout");
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "letters do not type while keytips are active");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "letters do not type while keytips are active");
     cancel_table_keytips(&mut h);
 
     // Insert a table on the same harness to keep setup to a single WordApp instance.
     h.state_mut().run("insert.table", serde_json::json!({"rows": 2, "cols": 2})).unwrap();
     crate::test_harness::frame(&mut h);
     assert!(crate::ribbon::in_table_public(h.state()));
-    let initial_text = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+    let initial_text = h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body);
 
     // J then a letter no table tab uses leaves keytips waiting without switching tabs or typing, and Escape cancels.
     open_table_keytips(&mut h, false);
@@ -550,7 +550,7 @@ fn table_keytips_ignore_outside_table_and_unclaimed_j_prefix() {
     crate::test_harness::frame(&mut h);
     assert_eq!(h.state().ui.tab, "Home", "J then unused X does not switch tabs");
     assert!(h.state().keytips_active, "unclaimed X leaves keytips active");
-    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), initial_text, "X does not type into the table");
+    assert_eq!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body), initial_text, "X does not type into the table");
     cancel_table_keytips(&mut h);
 }
 
@@ -561,7 +561,7 @@ fn alt_j_t_and_alt_j_l_open_the_table_tabs() {
     a.run("insert.table", serde_json::json!({"rows": 2, "cols": 2})).unwrap();
     let mut h = harness(a);
     assert!(crate::ribbon::in_table_public(h.state()));
-    let initial_text = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
+    let initial_text = h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body);
 
     for (second, text, tab, badge, use_alt) in
         [(egui::Key::T, "t", "Table Design", "P", false), (egui::Key::L, "l", "Table Layout", "V", !cfg!(target_os = "macos"))]
@@ -579,7 +579,7 @@ fn alt_j_t_and_alt_j_l_open_the_table_tabs() {
         let after_second = painted_texts(&h.output().shapes);
         assert!(!after_second.iter().any(|t| t == "JT" || t == "JL"), "tab badges clear after selecting {tab}");
         assert!(after_second.iter().any(|t| t == badge), "{tab} paints its control badges (expected {badge}): {after_second:?}");
-        assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body), initial_text, "keytip letters never type into the table");
+        assert_eq!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body), initial_text, "keytip letters never type into the table");
         cancel_table_keytips(&mut h);
     }
 }
@@ -644,7 +644,7 @@ fn legacy_menu_keys_through_the_app_never_type() {
     h.input_mut().events.extend([key(egui::Key::U), egui::Event::Text("u".into())]);
     crate::test_harness::frames(&mut h, 3);
     assert!(h.state().session.view.full_screen_view, "Alt, V, U: Full Screen View");
-    assert!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).is_empty(), "no letter typed");
+    assert!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).is_empty(), "no letter typed");
 }
 
 #[test]
@@ -701,7 +701,7 @@ fn keytips_update_controls_when_switching_tabs() {
     press_keytip_seq(&mut h, &page_break_badge);
     crate::test_harness::frames(&mut h, 3);
     assert!(
-        h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).contains('\u{000C}'),
+        h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).contains('\u{000C}'),
         "Insert keytip badge {page_break_badge} runs insert.pageBreak after switching from Home"
     );
     assert!(!bold(&mut h), "switching to Insert does not fire Home's Bold command");
@@ -742,14 +742,14 @@ fn closing_the_backstage_ends_its_keytips() {
     assert!(!h.state().keytips_active);
     assert!(h.state().has_document(), "C does not close the document");
     assert!(!h.state().ui.backstage);
-    assert_eq!(h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body).trim(), "c", "C is typed");
+    assert_eq!(h.state().session.doc.plain_text(werdenstekst_doc::StoryRef::Body).trim(), "c", "C is typed");
 }
 
 /// #4237 re-review: Design › Set as Default by keytip asks first, as the button does; nothing
 /// is saved until the question's OK.
 #[test]
 fn design_set_as_default_keytip_asks_first() {
-    let store = wordcraft_engine::normal_template::MemoryStore::new();
+    let store = werdenstekst_engine::normal_template::MemoryStore::new();
     let mut a = app();
     a.session.normal_store = Some(store.clone());
     // The hosted dialogs open nothing before the window's context is known.

@@ -3,7 +3,7 @@
 //! shape it writes.
 
 use serde_json::json;
-use wordcraft_doc::{Document, StoryRef};
+use werdenstekst_doc::{Document, StoryRef};
 
 use crate::Session;
 

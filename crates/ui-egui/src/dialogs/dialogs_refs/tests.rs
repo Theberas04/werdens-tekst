@@ -1,14 +1,14 @@
 use egui::vec2;
 use serde_json::json;
-use wordcraft_doc::{InlineObject, StoryRef};
-use wordcraft_engine::Session;
+use werdenstekst_doc::{InlineObject, StoryRef};
+use werdenstekst_engine::Session;
 
 use super::*;
 use crate::Services;
 use crate::dialogs::host::{FormHost, WordForm, close_all, open_form};
 
 fn app(text: &str) -> WordApp {
-    WordApp::new(Session::new(wordcraft_doc::Document::from_text(text)), Services::default())
+    WordApp::new(Session::new(werdenstekst_doc::Document::from_text(text)), Services::default())
 }
 
 /// The form of the open dialog of type `F`.
@@ -301,8 +301,8 @@ fn index_dialog_keeps_range_field_settings_when_confirmed_without_edits() {
 
     use egui::accesskit::{Role, Toggled};
     use egui_kittest::kittest::{NodeT, Queryable};
-    use wordcraft_doc::Path;
-    use wordcraft_doc::props::{TabAlign, TabLeader};
+    use werdenstekst_doc::Path;
+    use werdenstekst_doc::props::{TabAlign, TabLeader};
 
     let mut a = app("Kilns are hot.");
     a.run("select.text", json!({"text": "Kilns"})).unwrap();
@@ -397,8 +397,8 @@ fn index_dialog_keeps_range_field_settings_when_confirmed_without_edits() {
 fn index_dialog_and_update_preserve_the_leader_for_a_hidden_tab() {
     use egui::accesskit::Role;
     use egui_kittest::kittest::Queryable;
-    use wordcraft_doc::Path;
-    use wordcraft_doc::props::{CharProps, TabAlign, TabLeader, TabStop};
+    use werdenstekst_doc::Path;
+    use werdenstekst_doc::props::{CharProps, TabAlign, TabLeader, TabStop};
 
     let mut a = app("Kilns are hot.");
     a.session.view.marks = false;
@@ -531,7 +531,7 @@ fn table_of_figures_dialog_picks_the_caption_label() {
     assert!(!is_open::<FiguresForm>(h.state()), "OK closes the dialog");
     let mut a = h.into_state();
     assert!(instrs(&a).contains(&r#"TOC \c "Table""#.to_string()), "{:?}", instrs(&a));
-    let entries: Vec<(String, Option<wordcraft_doc::props::TabLeader>)> = a
+    let entries: Vec<(String, Option<werdenstekst_doc::props::TabLeader>)> = a
         .session
         .doc
         .body
@@ -540,7 +540,7 @@ fn table_of_figures_dialog_picks_the_caption_label() {
         .filter(|p| p.props.style.as_deref() == Some("ListEntry"))
         .map(|p| (p.plain_text(), p.props.tabs.as_ref().and_then(|t| t.last()).map(|t| t.leader)))
         .collect();
-    assert_eq!(entries, [("Table 1: Press\t1".to_string(), Some(wordcraft_doc::props::TabLeader::Underscore))]);
+    assert_eq!(entries, [("Table 1: Press\t1".to_string(), Some(werdenstekst_doc::props::TabLeader::Underscore))]);
     a.run("caret.docEnd", json!({})).unwrap();
     a.run("ui.dialog", json!({"name": "tableOfFigures"})).unwrap();
     let mut f = form::<FiguresForm>(&a);

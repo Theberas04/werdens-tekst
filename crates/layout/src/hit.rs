@@ -2,10 +2,10 @@
 
 use std::collections::HashMap;
 
-use wordcraft_doc::para::Wrap;
-use wordcraft_doc::props::TextDirection;
-use wordcraft_doc::{Document, Path, Pos, StoryRef};
-use wordcraft_geom::{Point, Rect};
+use werdenstekst_doc::para::Wrap;
+use werdenstekst_doc::props::TextDirection;
+use werdenstekst_doc::{Document, Path, Pos, StoryRef};
+use werdenstekst_geom::{Point, Rect};
 
 use crate::para::{PARA_MARK_WIDTH, ParaLayout, StyleRun};
 use crate::{DocLayout, Page, Placed};
@@ -64,7 +64,7 @@ pub struct ObjectHit {
     pub page: usize,
     /// Its unrotated frame; `spin` turns it about the centre.
     pub rect: Rect,
-    pub spin: wordcraft_geom::Spin,
+    pub spin: werdenstekst_geom::Spin,
     pub story: StoryRef,
     pub path: Path,
     pub off: usize,
@@ -143,7 +143,7 @@ fn all_objects(page: &Page, index: usize) -> impl Iterator<Item = ObjectHit> + '
 fn objects_in(items: &[Placed], index: usize) -> impl Iterator<Item = ObjectHit> + '_ {
     // Use the document counter so engine tests can see these inspections. Count every item,
     // including non-objects and items on pages where the lookup misses.
-    items.iter().rev().inspect(|_| wordcraft_doc::work::steps(1)).filter_map(move |it| match it {
+    items.iter().rev().inspect(|_| werdenstekst_doc::work::steps(1)).filter_map(move |it| match it {
         Placed::Object { rect, spin, story, path, off, text_box, wrap, origin, .. } => Some(ObjectHit {
             page: index,
             rect: *rect,
@@ -738,7 +738,7 @@ impl DocLayout {
 
     /// The formatting the paragraph at `pos` is laid out with. Unlike the styles' own answer it has the list
     /// level's indents, indents given in characters as points and, in an ODF document, the padding beside the text.
-    pub fn para_props_at(&self, pos: &Pos, page_hint: usize) -> Option<&wordcraft_doc::resolve::ResolvedPara> {
+    pub fn para_props_at(&self, pos: &Pos, page_hint: usize) -> Option<&werdenstekst_doc::resolve::ResolvedPara> {
         self.pieces(pos.story, &pos.path, page_hint).into_iter().find_map(|(_, it)| match it {
             Placed::Lines { para, .. } => Some(&para.rp),
             _ => None,
@@ -1155,7 +1155,7 @@ impl DocLayout {
     }
 
     /// The equation under (x, y) on `page` and the caret position inside it nearest the point.
-    pub fn equation_hit(&self, page: usize, x: f32, y: f32, story: StoryRef) -> Option<(Pos, wordcraft_doc::math_edit::MathPos)> {
+    pub fn equation_hit(&self, page: usize, x: f32, y: f32, story: StoryRef) -> Option<(Pos, werdenstekst_doc::math_edit::MathPos)> {
         let p = self.pages.get(page)?;
         for l in page_lines(p, story) {
             let Some(line) = l.para.lines.get(l.li) else { continue };
@@ -1171,7 +1171,7 @@ impl DocLayout {
                 }
                 let slot = ml.hit(x - x0, base - y)?;
                 let pos = Pos { story: l.story, path: l.path.clone(), off: c.start };
-                return Some((pos, wordcraft_doc::math_edit::MathPos { path: slot.path.clone(), off: slot.off }));
+                return Some((pos, werdenstekst_doc::math_edit::MathPos { path: slot.path.clone(), off: slot.off }));
             }
         }
         None
@@ -1186,7 +1186,7 @@ impl DocLayout {
     pub fn cell_at(&self, page: usize, x: f32, y: f32) -> Option<(StoryRef, Path, usize, usize)> {
         let p = self.pages.get(page)?;
         p.items.iter().rev().find_map(|it| match it {
-            Placed::Cell { rect, table, row, cell, story, covered: false, .. } if rect.contains(wordcraft_geom::Point::new(x, y)) => {
+            Placed::Cell { rect, table, row, cell, story, covered: false, .. } if rect.contains(werdenstekst_geom::Point::new(x, y)) => {
                 Some((*story, table.clone(), *row, *cell))
             }
             _ => None,
@@ -1219,7 +1219,7 @@ mod object_index_tests {
     fn object(pos: &Pos, x: f32) -> Placed {
         Placed::Object {
             rect: Rect::new(x, 20.0, 40.0, 30.0),
-            spin: wordcraft_geom::Spin::default(),
+            spin: werdenstekst_geom::Spin::default(),
             story: pos.story,
             path: pos.path.clone(),
             off: pos.off,
@@ -1233,7 +1233,7 @@ mod object_index_tests {
     #[test]
     fn object_lookup_counts_inspected_items_in_document_work() {
         let pos = Pos::body(0, 3);
-        let non_object = || Placed::Fill { rect: Rect::new(0.0, 0.0, 1.0, 1.0), color: wordcraft_doc::props::Rgb(0, 0, 0) };
+        let non_object = || Placed::Fill { rect: Rect::new(0.0, 0.0, 1.0, 1.0), color: werdenstekst_doc::props::Rgb(0, 0, 0) };
         let layout = DocLayout {
             pages: vec![
                 Page { items: vec![object(&pos, 10.0), non_object()], ..Default::default() },
@@ -1244,7 +1244,7 @@ mod object_index_tests {
         for (target, expected_page, expected_steps) in [(pos, Some(0), 2), (Pos::body(99, 3), None, 3)] {
             let mut document_steps = 0;
             let layout_steps = crate::work::count(|| {
-                document_steps = wordcraft_doc::work::count(|| {
+                document_steps = werdenstekst_doc::work::count(|| {
                     assert_eq!(layout.object(&target, 0).map(|hit| hit.page), expected_page);
                 });
             });

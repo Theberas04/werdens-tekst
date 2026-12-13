@@ -6,8 +6,8 @@ use craft::host::{Files, Picked, ScriptedFiles};
 use craft_ui_test_kit::windows::Windows as Kit;
 use egui::{ViewportCommand, ViewportEvent, ViewportId, ViewportInfo};
 use serde_json::json;
-use wordcraft_doc::StoryRef;
-use wordcraft_engine::Session;
+use werdenstekst_doc::StoryRef;
+use werdenstekst_engine::Session;
 
 use crate::{Services, WordApp};
 
@@ -121,7 +121,7 @@ impl Rig {
 }
 
 fn app(text: &str) -> WordApp {
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     a.run("text.insert", json!({"text": text})).unwrap();
     a
 }
@@ -318,7 +318,7 @@ fn native_close_events_address_only_the_requested_one_of_three_documents() {
 fn replacing_a_guarded_document_does_not_leave_a_permanent_close_hold() {
     let mut a = app("Replaced draft");
     a.run("file.close", json!({})).unwrap();
-    a.session.set_document(wordcraft_doc::Document::new());
+    a.session.set_document(werdenstekst_doc::Document::new());
     a.sync_document();
     assert!(a.closing.is_none(), "a guard cannot keep waiting for a document that no longer exists");
     a.run("text.insert", json!({"text": "Replacement"})).unwrap();
@@ -349,7 +349,7 @@ fn a_queued_request_wakes_the_window_that_must_handle_it() {
 #[test]
 fn a_second_clean_window_close_waits_for_the_original_prompt() {
     let mut rig = Rig::new();
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     let root_doc = a.session.document_id();
     rig.frames(&mut a, 2);
     a.run("file.new", json!({})).unwrap();
@@ -400,7 +400,7 @@ fn parked_prompt_answer(answer: craft::quit::CloseAnswer, name: &str, saved_text
     assert!(!a.session.is_open(first_doc) && a.session.is_open(second_doc));
     assert_eq!(text(&a), "Second draft");
     assert!(a.session.dirty, "the other document must not be marked saved");
-    let mut saved = Session::new(wordcraft_doc::Document::new());
+    let mut saved = Session::new(werdenstekst_doc::Document::new());
     saved.run("file.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(saved.doc.plain_text(StoryRef::Body).trim(), saved_text);
     std::fs::remove_dir_all(path.parent().unwrap()).ok();
@@ -662,10 +662,10 @@ fn window_keys_differ_and_the_root_keeps_main() {
 }
 
 fn docx_on_disk(name: &str, body: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("wordcraft-windows-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("werdenstekst-windows-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{name}.docx"));
-    let mut s = Session::new(wordcraft_doc::Document::new());
+    let mut s = Session::new(werdenstekst_doc::Document::new());
     s.run("text.insert", &json!({"text": body})).unwrap();
     s.run("file.save", &json!({"path": path.to_string_lossy()})).unwrap();
     path
@@ -677,7 +677,7 @@ fn docx_on_disk(name: &str, body: &str) -> std::path::PathBuf {
 fn open_focuses_the_files_window_or_reuses_a_blank_one() {
     let path = docx_on_disk("report", "Report");
     let mut rig = Rig::new();
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     rig.frames(&mut a, 2);
     let window = a.windows.shown();
     a.run("file.open", json!({"path": path.to_string_lossy()})).unwrap();
@@ -801,13 +801,13 @@ fn finishing_a_mail_merge_dismisses_the_dialog_in_the_source_window() {
 #[test]
 fn quitting_from_the_empty_window_asks_about_the_other_windows() {
     let mut rig = Rig::new();
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     rig.frames(&mut a, 2);
     a.run("file.close", json!({})).unwrap();
     assert!(!a.has_document());
     let empty = a.windows.shown();
     let placeholder = a.session.document_id();
-    let other = a.session.with_document(placeholder, |s| s.add_document(wordcraft_doc::Document::new())).unwrap();
+    let other = a.session.with_document(placeholder, |s| s.add_document(werdenstekst_doc::Document::new())).unwrap();
     a.session.with_document(other, |s| s.run("text.insert", &json!({"text": "Agent"}))).unwrap().unwrap();
     rig.frames(&mut a, 2);
     assert_eq!((a.window_count(), a.windows.shown()), (2, empty), "the agent's document has a window behind");
@@ -1043,7 +1043,7 @@ fn blank_beside_a_document() -> (Rig, WordApp, Shown, u64) {
     let files: Shown = Arc::new(ScriptedFiles::held());
     let mut rig = Rig::new();
     let host = Arc::new(craft::host::Host::builder(crate::APP).files(files.clone()).build());
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default()).with_host(host);
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default()).with_host(host);
     rig.frames(&mut a, 2);
     a.run("file.open", json!({"path": docx_on_disk("first", "First").to_string_lossy()})).unwrap();
     a.run("file.new", json!({})).unwrap();
@@ -1093,7 +1093,7 @@ fn queued_insert_picture_answers_only_the_requesting_document() {
     assert!(a.window_viewport(second).is_some_and(|viewport| viewport != ViewportId::ROOT));
 
     let picture = image::DynamicImage::ImageRgba8(image::RgbaImage::from_pixel(2, 2, image::Rgba([200, 30, 30, 255])));
-    let png = wordcraft_geom::picture::encode_format(&picture, image::ImageFormat::Png).unwrap();
+    let png = werdenstekst_geom::picture::encode_format(&picture, image::ImageFormat::Png).unwrap();
     let count_objects = |a: &mut WordApp| a.session.run("arrange.selectionPane", &json!({})).unwrap().as_array().unwrap().len();
 
     for (answer, expected) in [(Picked::Contents(vec![("picture.png".into(), png)]), 1), (Picked::Cancelled, 1)] {
@@ -1279,14 +1279,14 @@ fn nul_in_the_document_title_never_reaches_an_os_window_title() {
 }
 
 /// Issue #117: a viewport command schedules a repaint, so resending an unchanged window title every
-/// frame would keep the app redrawing at the monitor's refresh rate while idle. WordCraft supplies
+/// frame would keep the app redrawing at the monitor's refresh rate while idle. Werdens Tekst supplies
 /// a stable `window_title()` to `AppShell` every frame so `craft-libs` (`ui-contract` windows
 /// `native.rs`) deduplicates `SetTitle` per viewport and idle frames emit no
 /// `ViewportCommand::Title`.
 #[test]
 fn window_title_is_sent_only_when_it_changes() {
     let mut rig = Rig::new();
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     let titles = |rig: &mut Rig, a: &mut WordApp| -> Vec<(ViewportId, String)> {
         rig.frame(a);
         rig.commands
@@ -1309,14 +1309,14 @@ fn window_title_is_sent_only_when_it_changes() {
     assert!(titles(&mut rig, &mut a).is_empty(), "steady state after edit sends no title");
 }
 
-/// When the root window closes and WordCraft promotes another open window into the root viewport,
+/// When the root window closes and Werdens Tekst promotes another open window into the root viewport,
 /// `WordApp::paint_window` supplies the promoted window's `window_title()` every frame so
 /// `ViewportId::ROOT` receives the new title once and emits no further `ViewportCommand::Title`
 /// while idle (per-viewport deduplication lives in `craft-libs` `ui-contract` windows `native.rs`).
 #[test]
 fn root_viewport_receives_promoted_windows_title_after_root_closes() {
     let mut rig = Rig::new();
-    let mut a = WordApp::new(Session::new(wordcraft_doc::Document::new()), Services::default());
+    let mut a = WordApp::new(Session::new(werdenstekst_doc::Document::new()), Services::default());
     rig.frames(&mut a, 2);
     assert_eq!(a.window_title(), super::title("Document1", false));
 
@@ -1412,7 +1412,7 @@ fn file_close_over_control_needs_save_or_force_and_save_writes_first() {
     let r = ctl(&mut a, &rig, "engine.execute", json!({"command": "file.close", "params": {"save": true}}));
     assert_eq!(r["ok"], true, "{r}");
     assert!(!a.session.is_open(first) && a.closing.is_none());
-    let mut saved = Session::new(wordcraft_doc::Document::new());
+    let mut saved = Session::new(werdenstekst_doc::Document::new());
     saved.run("file.open", &json!({"path": path.to_string_lossy()})).unwrap();
     assert_eq!(saved.doc.plain_text(StoryRef::Body).trim(), "First edited");
     std::fs::remove_dir_all(path.parent().unwrap()).ok();

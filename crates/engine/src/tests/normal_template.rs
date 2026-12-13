@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use serde_json::json;
-use wordcraft_doc::Document;
+use werdenstekst_doc::Document;
 
 use crate::Session;
 use crate::normal_template::{MemoryStore, NormalStore};
@@ -144,8 +144,8 @@ fn design_set_as_default() {
     let d = session(&store).normal_document();
     assert_eq!(d.settings.theme_name, "Studio");
     assert_eq!(d.settings.minor_font, "Georgia");
-    assert_eq!(d.styles.get("Heading1").and_then(|h| h.para.align), Some(wordcraft_doc::Align::Center));
-    assert_eq!(d.styles.default_para.line_spacing, Some(wordcraft_doc::props::LineSpacing::Multiple(2.0)));
+    assert_eq!(d.styles.get("Heading1").and_then(|h| h.para.align), Some(werdenstekst_doc::Align::Center));
+    assert_eq!(d.styles.default_para.line_spacing, Some(werdenstekst_doc::props::LineSpacing::Multiple(2.0)));
     // "document" changes nothing.
     let mut other = session(&MemoryStore::new());
     run(&mut other, "design.setDefault", json!({"scope": "document"}));
@@ -173,9 +173,9 @@ fn saving_again_does_not_grow_the_lists() {
     let store = MemoryStore::new();
     let mut s = session(&store);
     run(&mut s, "styles.create", json!({"name": "Steps", "basedOn": "Normal"}));
-    let num = Arc::make_mut(&mut s.doc.numbering).add_list(wordcraft_doc::ListKind::Numbered);
+    let num = Arc::make_mut(&mut s.doc.numbering).add_list(werdenstekst_doc::ListKind::Numbered);
     let id = s.doc.styles.styles.iter().find(|st| st.name == "Steps").map(|st| st.id.clone()).unwrap();
-    Arc::make_mut(&mut s.doc.styles).get_mut(&id).unwrap().para.numbering = Some(wordcraft_doc::props::NumRef { num, level: 0 });
+    Arc::make_mut(&mut s.doc.styles).get_mut(&id).unwrap().para.numbering = Some(werdenstekst_doc::props::NumRef { num, level: 0 });
     let lists = |store: &MemoryStore| {
         let t = crate::normal_template::parse(&store.get().unwrap()).unwrap();
         (t.numbering.nums.len(), t.numbering.abstracts.len())
@@ -335,7 +335,7 @@ fn repeat_and_macros_skip_template_commands() {
     assert!(store.get().is_none(), "Repeat didn't save the default again");
     run(&mut s, "tools.macros", json!({"run": "m"}));
     assert!(store.get().is_none(), "nor did the macro");
-    assert_eq!(s.doc.plain_text(wordcraft_doc::StoryRef::Body), "Hi Hi Hi ", "Repeat and the macro typed again");
+    assert_eq!(s.doc.plain_text(werdenstekst_doc::StoryRef::Body), "Hi Hi Hi ", "Repeat and the macro typed again");
 }
 
 /// Review P3: Page Setup › Set As Default saves the page setup of the caret's section, also when
@@ -351,7 +351,7 @@ fn page_default_reads_the_carets_section_from_any_story() {
     run(&mut s, "layout.margins", json!({"left": 50.0, "right": 50.0}));
     assert_eq!(s.doc.sections().len(), 2);
     run(&mut s, "references.footnote", json!({}));
-    assert_ne!(s.sel.focus.story, wordcraft_doc::StoryRef::Body, "the caret is in the footnote");
+    assert_ne!(s.sel.focus.story, werdenstekst_doc::StoryRef::Body, "the caret is in the footnote");
     run(&mut s, "layout.setDefault", json!({}));
     assert_eq!(session(&store).normal_document().last_section.margin_left, 50.0, "the second section's, where the note is");
 }
@@ -537,8 +537,8 @@ fn numbered_styles_keep_their_list_in_new_documents() {
     for command in ["design.setDefault", "styles.setDefault"] {
         let store = MemoryStore::new();
         let mut s = session(&store);
-        let num = Arc::make_mut(&mut s.doc.numbering).add_list(wordcraft_doc::ListKind::Numbered);
-        Arc::make_mut(&mut s.doc.styles).get_mut("Heading1").unwrap().para.numbering = Some(wordcraft_doc::props::NumRef { num, level: 0 });
+        let num = Arc::make_mut(&mut s.doc.numbering).add_list(werdenstekst_doc::ListKind::Numbered);
+        Arc::make_mut(&mut s.doc.styles).get_mut("Heading1").unwrap().para.numbering = Some(werdenstekst_doc::props::NumRef { num, level: 0 });
         run(&mut s, command, json!({"style": "Heading1"}));
         let mut fresh = session(&store);
         run(&mut fresh, "file.new", json!({}));
@@ -579,7 +579,7 @@ fn set_as_default_saves_only_what_was_set() {
     let store = MemoryStore::new();
     let mut theirs = Document::from_text("Theirs");
     if let Some(n) = Arc::make_mut(&mut theirs.styles).get_mut("Normal") {
-        n.para.align = Some(wordcraft_doc::Align::Justify);
+        n.para.align = Some(werdenstekst_doc::Align::Justify);
         n.chr.italic = Some(true);
     }
     Arc::make_mut(&mut theirs.styles).default_para.space_before = Some(40.0);
@@ -589,10 +589,10 @@ fn set_as_default_saves_only_what_was_set() {
     run(&mut s, "format.setDefault", json!({"props": {"font": "Georgia"}}));
     run(&mut s, "para.setDefault", json!({"props": {"spaceAfter": 9.0}}));
     let d = session(&store).normal_document();
-    let rp = d.styles.resolve_para(&wordcraft_doc::ParaProps { style: Some("Normal".into()), ..Default::default() });
+    let rp = d.styles.resolve_para(&werdenstekst_doc::ParaProps { style: Some("Normal".into()), ..Default::default() });
     assert_eq!(body_font(&d).0, "Georgia");
     assert_eq!(rp.space_after, 9.0);
-    assert_ne!(rp.align, wordcraft_doc::Align::Justify, "the open document's Normal isn't saved");
+    assert_ne!(rp.align, werdenstekst_doc::Align::Justify, "the open document's Normal isn't saved");
     assert_ne!(rp.space_before, 40.0, "nor its defaults");
     assert!(!d.styles.resolve_char(Some("Normal"), &Default::default()).italic);
 }
@@ -605,7 +605,7 @@ fn font_default_colour_goes_back_to_automatic() {
     let mut s = session(&store);
     run(&mut s, "format.setDefault", json!({"props": {"color": "FF0000"}}));
     let colour = |store: &Arc<MemoryStore>| session(store).normal_document().styles.resolve_char(Some("Normal"), &Default::default()).color;
-    assert_eq!(colour(&store), wordcraft_doc::TextColor::Rgb(wordcraft_doc::Rgb(255, 0, 0)));
+    assert_eq!(colour(&store), werdenstekst_doc::TextColor::Rgb(werdenstekst_doc::Rgb(255, 0, 0)));
     run(&mut s, "format.setDefault", json!({"props": {"color": "Auto"}}));
-    assert_eq!(colour(&store), wordcraft_doc::TextColor::Auto);
+    assert_eq!(colour(&store), werdenstekst_doc::TextColor::Auto);
 }

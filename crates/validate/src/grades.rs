@@ -1,4 +1,4 @@
-//! Sealed grade registry and report accumulator for `wordcraft-validate`.
+//! Sealed grade registry and report accumulator for `werdenstekst-validate`.
 //!
 //! `RuleSpec`, `SiteGrade`, `DoctypeCell`, `Acc`, and `Findings` all live in this private module
 //! with private fields (`Acc.findings` and `Findings.0` are unreachable directly or via any
@@ -20,8 +20,8 @@ use crate::{Evidence, Finding, Limits, Severity, Verdict, contracts_generated};
 /// Findings are available through a shared view and stay attached to their finalized report.
 ///
 /// ```compile_fail,E0594
-/// let mut report = wordcraft_validate::validate_bytes(b"not a zip");
-/// let other = wordcraft_validate::validate_bytes(b"another invalid zip");
+/// let mut report = werdenstekst_validate::validate_bytes(b"not a zip");
+/// let other = werdenstekst_validate::validate_bytes(b"another invalid zip");
 /// report.findings = other.findings.clone();
 /// ```
 #[derive(Clone, PartialEq, Eq)]
@@ -97,18 +97,18 @@ impl Serialize for Report {
 /// remove, construct, or mutate finalized findings through the public API:
 ///
 /// ```compile_fail,E0599
-/// let mut report = wordcraft_validate::validate_bytes(b"not a zip");
+/// let mut report = werdenstekst_validate::validate_bytes(b"not a zip");
 /// let forged = report.findings[0].clone();
 /// report.findings.push(forged);
 /// ```
 ///
 /// ```compile_fail,E0596
-/// let mut report = wordcraft_validate::validate_bytes(b"not a zip");
-/// report.findings[0].severity = wordcraft_validate::Severity::Warning;
+/// let mut report = werdenstekst_validate::validate_bytes(b"not a zip");
+/// report.findings[0].severity = werdenstekst_validate::Severity::Warning;
 /// ```
 ///
 /// ```compile_fail,E0423
-/// let _forged = wordcraft_validate::Findings(Vec::new());
+/// let _forged = werdenstekst_validate::Findings(Vec::new());
 /// ```
 #[derive(Clone, PartialEq, Eq)]
 pub struct Findings(Vec<Finding>);

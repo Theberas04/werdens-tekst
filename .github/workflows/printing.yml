@@ -7,8 +7,8 @@ on:
     paths:
       - 'Cargo*'
       - 'craft-i18n.rev'
-      - 'apps/wordcraft/**'
-      - 'apps/wordcraft-web/**'
+      - 'apps/werdenstekst/**'
+      - 'apps/werdenstekst-web/**'
       - 'crates/ui-egui/**'
       - '.github/workflows/printing.yml'
   push:
@@ -16,8 +16,8 @@ on:
     paths:
       - 'Cargo*'
       - 'craft-i18n.rev'
-      - 'apps/wordcraft/**'
-      - 'apps/wordcraft-web/**'
+      - 'apps/werdenstekst/**'
+      - 'apps/werdenstekst-web/**'
       - 'crates/ui-egui/**'
       - '.github/workflows/printing.yml'
   workflow_dispatch:
@@ -52,10 +52,10 @@ jobs:
       dev-strip: true
       # Clippy on its own leg beside the tests, off their critical path. fmt is platform-independent
       # and runs in ci.yml. The web app's wasm build, once: ci.yml's `cargo xtask wasm` checks the
-      # library crates and ui-egui, not apps/wordcraft-web.
+      # library crates and ui-egui, not apps/werdenstekst-web.
       lint-command: |
-        cargo clippy -p wordcraft -p wordcraft-ui-egui --all-targets --locked -- -D warnings
+        cargo clippy -p werdenstekst -p werdenstekst-ui-egui --all-targets --locked -- -D warnings
         if [ "$RUNNER_OS" = macOS ]; then
-          cargo check -p wordcraft-web --target wasm32-unknown-unknown --locked
+          cargo check -p werdenstekst-web --target wasm32-unknown-unknown --locked
         fi
-      command: cargo test -p wordcraft -p wordcraft-ui-egui --locked
+      command: cargo test -p werdenstekst -p werdenstekst-ui-egui --locked

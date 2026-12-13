@@ -10,7 +10,7 @@ use craft::automation::agents::{AgentLink, AgentSwitch, CONNECTION_FILE, find_wi
 use craft::automation::client::ControlClient;
 use craft::automation::control::{ControlRequest, Reply};
 use serde_json::json;
-use wordcraft_engine::file_access::AutomationRoots;
+use werdenstekst_engine::file_access::AutomationRoots;
 
 use super::Agents;
 use crate::{Services, WordApp, control};
@@ -22,7 +22,7 @@ impl Folder {
     fn new(tag: &str) -> Self {
         use std::sync::atomic::{AtomicUsize, Ordering};
         static N: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("wordcraft-agents-{tag}-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("werdenstekst-agents-{tag}-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Self(dir)
@@ -33,7 +33,7 @@ impl Folder {
     }
 
     fn agent_folder(&self) -> PathBuf {
-        self.0.join("Agents").join("WordCraft")
+        self.0.join("Agents").join("Werdens Tekst")
     }
 }
 
@@ -46,9 +46,9 @@ impl Drop for Folder {
 /// An app whose agent link keeps its files in `dir`'s settings folder and whose default agent
 /// folder is in `dir`, with `switch` as the launcher's switch.
 fn linked(dir: &Folder, switch: AgentSwitch) -> WordApp {
-    let link = AgentLink::new(Some(dir.settings()), "WordCraft test");
+    let link = AgentLink::new(Some(dir.settings()), "Werdens Tekst test");
     let agents = Agents::new(link, switch).with_default_folder(Some(dir.agent_folder()));
-    let mut app = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Services::default()).with_agents(agents);
+    let mut app = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), Services::default()).with_agents(agents);
     app.fonts_frames = 2;
     app
 }
@@ -80,7 +80,7 @@ fn the_launcher_switch_starts_and_stops_the_agent_link() {
     assert!(on.is_some() && app.control.is_some(), "on in the launcher: the link serves");
     assert!(dir.settings().join(CONNECTION_FILE).is_file(), "and says where");
     let roots = app.agent_roots().expect("agent requests are confined");
-    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordCraft")), "to the agent folder");
+    assert!(roots.write_root().is_some_and(|root| root.ends_with("Werdens Tekst")), "to the agent folder");
     app.sync_agents(&ctx);
     assert_eq!(port(&app), on, "no change, no restart");
     assert_eq!(app.agent_link_json()["port"], json!(on));
@@ -113,9 +113,9 @@ fn without_the_flag_the_persons_consent_starts_and_stops_the_agent_link() {
     app.ui.integrations.connect_agents = true;
     app.sync_agents(&ctx);
     assert!(port(&app).is_some() && app.control.is_some(), "let in: the link serves");
-    assert!(find_window(&dir.settings(), "WordCraft").unwrap().is_some(), "and `wordcraft-cli mcp` finds it");
+    assert!(find_window(&dir.settings(), "Werdens Tekst").unwrap().is_some(), "and `werdenstekst-cli mcp` finds it");
     let roots = app.agent_roots().expect("agent requests are confined");
-    assert!(roots.write_root().is_some_and(|root| root.ends_with("WordCraft")), "to the agent folder");
+    assert!(roots.write_root().is_some_and(|root| root.ends_with("Werdens Tekst")), "to the agent folder");
 
     app.ui.integrations.connect_agents = false;
     app.sync_agents(&ctx);
@@ -136,7 +136,7 @@ fn an_agent_saves_inside_its_folder_and_is_refused_outside() {
     let ctx = crate::test_harness::context();
     let mut app = linked(&dir, AgentSwitch::fixed(true, true));
     app.sync_agents(&ctx);
-    let window = find_window(&dir.settings(), "WordCraft").unwrap().expect("the window accepts agents");
+    let window = find_window(&dir.settings(), "Werdens Tekst").unwrap().expect("the window accepts agents");
     let addr = window.addr().parse().unwrap();
     let token = window.token.clone();
     let inside = dir.agent_folder().join("inside.docx");
@@ -199,14 +199,14 @@ fn an_agents_shortcut_saves_only_inside_its_folder() {
     assert!(outside.is_file(), "the person's own save writes it");
 }
 
-/// A request `wordcraft-cli mcp` sent for its roots runs only while they are the roots the window
+/// A request `werdenstekst-cli mcp` sent for its roots runs only while they are the roots the window
 /// confines agents to now, whatever the settings file says (RFC-0015 §6): other roots, or a window
 /// with none, refuse it before it runs. The roots are taken out of the parameters either way, and a
 /// request without them (a `--control` script, the launcher's route) is left as it is.
 #[test]
 fn a_request_runs_only_for_the_roots_the_window_confines_agents_to() {
     use crate::app::bind_agent_roots;
-    let base = std::env::temp_dir().join(format!("wordcraft-bound-roots-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("werdenstekst-bound-roots-{}", std::process::id()));
     let (mine, other) = (base.join("mine"), base.join("other"));
     std::fs::create_dir_all(&mine).unwrap();
     std::fs::create_dir_all(&other).unwrap();

@@ -28,7 +28,7 @@ pub enum SubpixelOrder {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScreenText {
     /// The strength of macOS-style font smoothing (glyphs thickened sideways): 0 is none, 1 the
-    /// system's default. See `wordcraft_render::RenderOptions::text_darkening`.
+    /// system's default. See `werdenstekst_render::RenderOptions::text_darkening`.
     pub darkening: f32,
     /// Light hinting, as FreeType's `hintslight` draws text.
     pub hinting: bool,
@@ -138,7 +138,7 @@ impl ScreenText {
     }
 
     /// Put these settings into a page raster's options.
-    pub fn apply(self, opts: &mut wordcraft_render::RenderOptions) {
+    pub fn apply(self, opts: &mut werdenstekst_render::RenderOptions) {
         let text = self.sanitized();
         opts.text_darkening = text.darkening;
         opts.hinting = text.hinting;
@@ -274,7 +274,7 @@ mod tests {
 
     #[test]
     fn settings_go_into_the_page_options_as_numbers_a_raster_can_take() {
-        let mut opts = wordcraft_render::RenderOptions::default();
+        let mut opts = werdenstekst_render::RenderOptions::default();
         ScreenText { darkening: 1.5, hinting: true, subpixel: None, stripes: None }.apply(&mut opts);
         assert_eq!((opts.text_darkening, opts.hinting), (1.5, true));
         for (given, taken) in [(f32::NAN, 0.0), (f32::INFINITY, 0.0), (-3.0, 0.0), (40.0, 2.0), (0.5, 0.5)] {

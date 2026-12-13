@@ -8,7 +8,7 @@ on:
   push:
     branches: [release]
   # Publishing the draft (in the UI) pushes its staged Flatpak OCI images: nothing reaches
-  # ghcr.io/storytold/wordcraft, and stable-<arch> does not move, while the release is a draft.
+  # ghcr.io/Theberas04/werdenstekst, and stable-<arch> does not move, while the release is a draft.
   # published fires for every publication of a draft, prereleases included; released also fires
   # when a prerelease is promoted. For a stable draft both fire: the concurrency group below runs
   # the second after the first, and it re-pushes the same digests.
@@ -53,8 +53,8 @@ jobs:
       dry-run: ${{ github.event_name == 'schedule' }}
       # Build and sign the Flatpak OCI layout, but push it only from the flatpak-oci job below.
       stage-flatpak-oci: true
-      app-name: wordcraft
-      app-title: WordCraft
+      app-name: werdenstekst
+      app-title: Werdens Tekst
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       web-craft-fonts: true
       version: ${{ inputs.version }}
@@ -75,7 +75,7 @@ jobs:
       AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
       AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
       LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
-      ARTCRAFT_SERVICES_DISPATCH_TOKEN: ${{ secrets.ARTCRAFT_SERVICES_DISPATCH_TOKEN }}
+      WERDENS_MEDIA_SERVICES_DISPATCH_TOKEN: ${{ secrets.WERDENS_MEDIA_SERVICES_DISPATCH_TOKEN }}
   flatpak-oci:
     if: github.event_name == 'release' || inputs.flatpak-oci-tag != ''
     permissions:

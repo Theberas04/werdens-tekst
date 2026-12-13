@@ -1,6 +1,6 @@
 //! Language packs in the window (CP4.3): the list in File › Options › Language, the missing-pack
 //! bar over the page and About › Language data. The engine does the work
-//! ([`wordcraft_engine::packs`]): in the app installs and fetches of the list run on its thread,
+//! ([`werdenstekst_engine::packs`]): in the app installs and fetches of the list run on its thread,
 //! whoever asks (these buttons, or `proof.installPack` from MCP and the control channel), so the
 //! window keeps drawing. A click of the person's own on Install, Add a language… or
 //! Refresh is their consent: it turns on the font store's downloading (there is no second
@@ -29,7 +29,7 @@ use craft::ui::table::Table;
 use craft::ui::text::TextField;
 use egui::Ui;
 use serde_json::json;
-use wordcraft_engine::packs::{self, LanguageRow, Pack, Proofing};
+use werdenstekst_engine::packs::{self, LanguageRow, Pack, Proofing};
 
 use crate::WordApp;
 use crate::dialogs::host::{DialogHooks, Settle, open_with};
@@ -313,7 +313,7 @@ fn missing(app: &mut WordApp, now: f64) -> Offers {
     let key = MissingKey {
         document: app.session.document_id(),
         rev: app.session.rev(),
-        generation: wordcraft_engine::proof::dictionary_generation(),
+        generation: werdenstekst_engine::proof::dictionary_generation(),
         packs: packs::index_generation(),
         caret: packs::caret_language(&app.session),
     };
@@ -494,7 +494,7 @@ fn your_rows(app: &mut WordApp) -> Vec<LanguageRow> {
         MissingKey {
             document: app.session.document_id(),
             rev: app.session.rev(),
-            generation: wordcraft_engine::proof::dictionary_generation(),
+            generation: werdenstekst_engine::proof::dictionary_generation(),
             packs: packs::index_generation(),
             // The rows don't follow the caret (it is only made bold when drawn).
             caret: None,
@@ -651,7 +651,7 @@ pub(crate) fn your_languages(app: &mut WordApp, ui: &mut Ui) {
         .map(|(_, _, row)| {
             let error = row.pack.as_deref().and_then(|l| error_of(app, l));
             let unreadable = (matches!(row.proofing, Proofing::OwnDictionary | Proofing::SystemDictionary))
-                .then(|| wordcraft_engine::proof::dictionary_load_error(wordcraft_engine::proof::ProofLang::from_tag(Some(&row_tag(row)))))
+                .then(|| werdenstekst_engine::proof::dictionary_load_error(werdenstekst_engine::proof::ProofLang::from_tag(Some(&row_tag(row)))))
                 .flatten()
                 .map(|reason| crate::i18n::fmt(tl!("Its dictionary couldn't be read: {reason}"), &[("reason", &shown_error(&reason))]).to_string());
             match (error, unreadable) {
@@ -749,7 +749,7 @@ pub(crate) fn your_languages(app: &mut WordApp, ui: &mut Ui) {
     }
     if backend.as_ref().is_some_and(|b| !b.network_on()) {
         Text::new(tl!(
-            "Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub."
+            "Downloading is off. Clicking Add a language… or Install turns it on: Werdens Tekst then downloads language packs and fonts from GitHub."
         ))
         .shade(Shade::Faint)
         .show(ui);
@@ -945,7 +945,7 @@ fn settle_picker(app: &mut WordApp, _ctx: &egui::Context, id: DialogId) -> Settl
 static LICENCES: std::sync::Mutex<Option<(u64, Arc<Vec<(String, String)>>)>> = std::sync::Mutex::new(None);
 
 fn licence_texts() -> Arc<Vec<(String, String)>> {
-    let generation = wordcraft_engine::proof::dictionary_generation();
+    let generation = werdenstekst_engine::proof::dictionary_generation();
     let mut cached = LICENCES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if let Some((g, texts)) = cached.as_ref()
         && *g == generation
@@ -963,7 +963,7 @@ fn licence_texts() -> Arc<Vec<(String, String)>> {
 /// body scrolls, so a long text does not change the dialog's size.
 pub(crate) fn language_data_tab() -> AboutAppTab {
     AboutAppTab::new("languageData", tl!("Language data"), |ui: &mut Ui| {
-        Text::new(tl!("The spelling and hyphenation data WordCraft uses, and their licences.")).shade(Shade::Faint).show(ui);
+        Text::new(tl!("The spelling and hyphenation data Werdens Tekst uses, and their licences.")).shade(Shade::Faint).show(ui);
         for (at, (title, text)) in licence_texts().iter().enumerate() {
             GroupBox::new(title.clone(), None).id_salt(("language_data", at)).show(ui, |ui, _| {
                 Text::new(text.clone()).shade(Shade::Faint).show(ui);
@@ -977,7 +977,7 @@ mod tests {
     use std::sync::atomic::Ordering;
 
     use serde_json::{Value, json};
-    use wordcraft_engine::packs::{self, Backend, FixedBackend};
+    use werdenstekst_engine::packs::{self, Backend, FixedBackend};
 
     use crate::WordApp;
 
@@ -1183,7 +1183,7 @@ mod tests {
         assert_eq!(super::language_of("ar", "العربية"), "Arabic");
         assert_eq!(super::language_of("nn", "Norsk nynorsk"), "Norwegian (Nynorsk)");
         assert_eq!(super::language_of("es-cu", ""), "Spanish (Cuba)");
-        // A locale WordCraft has no name for keeps the pack's own name.
+        // A locale Werdens Tekst has no name for keeps the pack's own name.
         assert_eq!(super::language_of("xq", "Xq name"), "Xq name");
     }
 
@@ -1277,7 +1277,7 @@ mod tests {
         assert_eq!(short.len(), crate::ribbon::PROOFING_LANGUAGES.len() + 1);
         assert_eq!(short.last().map(|(t, n)| (t.as_str(), n.as_str())), Some(("bg-BG", "Bulgarian")));
         // Choosing it marks the text with the tag its pack proofs.
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         a.run("document.setText", json!({"text": "Добър ден"})).unwrap();
         a.run("select.all", json!({})).unwrap();
         a.run("review.language", json!({"lang": "bg-BG"})).unwrap();
@@ -1350,7 +1350,7 @@ mod tests {
         let backend = std::sync::Arc::new(Hostile { inner: FixedBackend::sample(), message });
         packs::set_backend(Some(backend.clone() as std::sync::Arc<dyn Backend>));
         let ctx = egui::Context::default();
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         let clean = |shown: &str| {
             assert!(!shown.chars().any(hostile), "{shown:?}");
             assert!(shown.contains("https://evil.example/gnp.exe"), "{shown:?}");
@@ -1399,7 +1399,7 @@ mod tests {
         let _reset = Reset;
         let backend = std::sync::Arc::new(FixedBackend::sample());
         packs::set_backend(Some(backend.clone() as std::sync::Arc<dyn Backend>));
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         a.run("document.setText", json!({"text": "Dzień dobry, jak się masz?"})).unwrap();
         a.run("select.all", json!({})).unwrap();
         a.run("review.language", json!({"lang": "pl-PL"})).unwrap();
@@ -1445,7 +1445,7 @@ mod tests {
         let backend = std::sync::Arc::new(FixedBackend::sample());
         backend.network.store(network, Ordering::Relaxed);
         packs::set_backend(Some(backend.clone() as std::sync::Arc<dyn Backend>));
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         a.ui.backstage = true;
         a.ui.backstage_page = "options".into();
         a.ui.options_pane = pane.into();
@@ -1854,7 +1854,7 @@ mod tests {
         inner.packs.push(kl);
         let backend = std::sync::Arc::new(Uncached(inner));
         packs::set_backend(Some(backend.clone() as std::sync::Arc<dyn Backend>));
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         a.run("document.setText", json!({"text": "Aluu, qanoq ippit?"})).unwrap();
         a.run("select.all", json!({})).unwrap();
         a.run("review.language", json!({"lang": "kl-GL"})).unwrap();
@@ -1886,7 +1886,7 @@ mod tests {
     /// list lists its pack (the dismissal is kept by document tag, the pack bar by pack locale).
     #[test]
     fn a_language_closed_before_the_list_stays_closed_after_it() {
-        let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut a = WordApp::new(werdenstekst_engine::Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         let doc = a.session.document_id();
         let kl = packs::Pack { locale: "kl".into(), ..FixedBackend::sample().packs[0].clone() };
         let pt_pt = packs::Pack { locale: "pt-pt".into(), ..kl.clone() };

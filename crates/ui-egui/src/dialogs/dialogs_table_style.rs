@@ -26,10 +26,10 @@ use craft::ui::text::TextField;
 use egui::{Color32, Painter, Rect, Shape, Stroke, Ui, pos2, vec2};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use wordcraft_doc::props::{Align, Border, BorderStyle, Borders, TableLook, Underline, VAlign};
-use wordcraft_doc::styles::{PartFormat, PartSet, TablePart, TableStyleProps};
-use wordcraft_doc::{CharProps, Rgb, TextColor};
-use wordcraft_engine::cmd::table_style::{self, CELL_ALIGNS};
+use werdenstekst_doc::props::{Align, Border, BorderStyle, Borders, TableLook, Underline, VAlign};
+use werdenstekst_doc::styles::{PartFormat, PartSet, TablePart, TableStyleProps};
+use werdenstekst_doc::{CharProps, Rgb, TextColor};
+use werdenstekst_engine::cmd::table_style::{self, CELL_ALIGNS};
 
 use crate::WordApp;
 use crate::colors::{ColorFieldEmpty, Palette, color_field};
@@ -566,7 +566,7 @@ impl TableStyleForm {
         Section::fixed(lab("Formatting")).show(ui, |ui, _| {
             // Row 1: Font, size, and B / I / U toggles.
             Row::new().gap(Gap::Inline).wrap(true).show(ui, |ui, _| {
-                let sizes: Vec<Entry<String>> = wordcraft_engine::cmd::format::SIZES
+                let sizes: Vec<Entry<String>> = werdenstekst_engine::cmd::format::SIZES
                     .iter()
                     .map(|s| {
                         let s = size_text(*s);
@@ -841,7 +841,7 @@ pub(crate) fn open(app: &mut WordApp, name: &str, params: &Value, parent: Option
         .styles
         .styles
         .iter()
-        .filter(|s| s.kind == wordcraft_doc::StyleKind::Table && Some(&s.id) != id.as_ref())
+        .filter(|s| s.kind == werdenstekst_doc::StyleKind::Table && Some(&s.id) != id.as_ref())
         .map(|s| Base { id: s.id.clone(), name: s.name.clone(), regions: table_regions(app, &s.id) })
         .collect();
     let look = app
@@ -873,14 +873,14 @@ fn current_table_style(app: &WordApp) -> Option<String> {
     let s = &app.session;
     let (tp, _, _) = s.sel.focus.path.cell()?;
     let id = s.doc.table(s.sel.focus.story, &tp)?.props.style.clone()?;
-    s.doc.styles.get(&id).filter(|st| st.kind == wordcraft_doc::StyleKind::Table).map(|st| st.id.clone())
+    s.doc.styles.get(&id).filter(|st| st.kind == werdenstekst_doc::StyleKind::Table).map(|st| st.id.clone())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use egui_kittest::kittest::Queryable;
-    use wordcraft_engine::Session;
+    use werdenstekst_engine::Session;
 
     fn steps(h: &mut egui_kittest::Harness<'_, WordApp>) {
         for _ in 0..4 {
@@ -907,7 +907,7 @@ mod tests {
         use egui::accesskit::{Role, Toggled};
         use egui_kittest::kittest::NodeT;
 
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.run("insert.table", json!({"rows": 4, "cols": 3})).unwrap();
         app.run("table.newStyle", json!({"name": "AlignTest"})).unwrap();
         let dialog_id = crate::dialogs::open(&mut app, "modifyTableStyle", &json!({})).expect("dialog opened");
@@ -966,9 +966,9 @@ mod tests {
     fn choosing_default_font_and_size_on_sub_part_overrides_whole_table() {
         use crate::dialogs::host::FormHost;
         use egui::accesskit::Role;
-        use wordcraft_doc::CharProps;
+        use werdenstekst_doc::CharProps;
 
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.run("insert.table", json!({"rows": 2, "cols": 2})).unwrap();
         let default_chr = app.session.doc.styles.resolve_char(None, &CharProps::default());
         let default_size = size_text(default_chr.size);
@@ -1023,7 +1023,7 @@ mod tests {
     fn modify_table_grid_style_omits_empty_based_on_and_does_not_fail() {
         use crate::dialogs::host::FormHost;
 
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.run("insert.table", json!({"rows": 2, "cols": 2})).unwrap();
         let dialog_id = crate::dialogs::open(&mut app, "modifyTableStyle", &json!({})).expect("dialog opened");
         app.ui.tab = "Insert".into();
@@ -1092,7 +1092,7 @@ mod tests {
     fn the_part_picker_edits_the_part_it_shows() {
         use egui::accesskit::Toggled;
         use egui_kittest::kittest::NodeT;
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.run("insert.table", json!({"rows": 4, "cols": 3})).unwrap();
         app.run("table.newStyle", json!({"name": "Parts"})).unwrap();
         assert!(crate::dialogs::open(&mut app, "modifyTableStyle", &json!({})).is_some());
@@ -1156,8 +1156,8 @@ mod tests {
     /// Table Grid) sends explicit "no line" edges, and the header row draws no lines.
     #[test]
     fn no_border_hides_inherited_lines() {
-        use wordcraft_layout::Placed;
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        use werdenstekst_layout::Placed;
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.run("insert.table", json!({"rows": 2, "cols": 3})).unwrap();
         app.run("table.look", json!({"headerRow": true})).unwrap();
         app.run("table.newStyle", json!({"name": "Parts", "basedOn": "Table Grid"})).unwrap();
@@ -1212,7 +1212,7 @@ mod tests {
     fn table_style_font_box_style_row_sets_the_picked_face() {
         use crate::dialogs::host::FormHost;
         let catalog = crate::test_harness::fixed_catalog();
-        let mut app = WordApp::new(Session::new(wordcraft_doc::Document::new()), crate::Services::default());
+        let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::new()), crate::Services::default());
         app.font_catalog = Some(std::sync::Arc::clone(&catalog));
         app.run("insert.table", json!({"rows": 2, "cols": 2})).unwrap();
         let dialog_id = crate::dialogs::open(&mut app, "modifyTableStyle", &json!({})).expect("dialog opened");

@@ -309,15 +309,15 @@ fn cell_clip(clips: &Clips, story: StoryRef, path: &[u32]) -> Option<Rect> {
 /// A warped text box of a page ([`ItemDisplay`]): its frame, its warp and its lines on the page.
 struct WarpedBox<'a> {
     rect: Rect,
-    warp: wordcraft_doc::wordart::TextWarp,
+    warp: werdenstekst_doc::wordart::TextWarp,
     lines: Vec<&'a Placed>,
 }
 
 /// The text boxes among `items` whose text is warped (Text Effects › Transform, drawn bent): their
 /// story, frame and warp. The paragraphs holding the items' objects are walked once each, up to
 /// the last object asked for.
-fn warped_boxes(doc: &Document, items: &[Placed]) -> Vec<(u32, Rect, wordcraft_doc::wordart::TextWarp)> {
-    let warp = |extra: &wordcraft_doc::connector::ShapeExtra| extra.warp.clone().filter(|w| !w.is_plain());
+fn warped_boxes(doc: &Document, items: &[Placed]) -> Vec<(u32, Rect, werdenstekst_doc::wordart::TextWarp)> {
+    let warp = |extra: &werdenstekst_doc::connector::ShapeExtra| extra.warp.clone().filter(|w| !w.is_plain());
     // The objects the items draw, each paragraph's text walked once up to the last offset asked
     // for: a page may show a few boxes from a much longer paragraph, and several placements may
     // share an offset or a text-box story. Text boxes are asked for, and groups: a group's text
@@ -330,11 +330,11 @@ fn warped_boxes(doc: &Document, items: &[Placed]) -> Vec<(u32, Rect, wordcraft_d
     }
     for ((story, path), offsets) in &mut needed {
         let Some(p) = doc.para(*story, path) else { continue };
-        offsets.retain(|off, _| p.text.get(*off..).is_some_and(|tail| tail.starts_with(wordcraft_doc::para::OBJ)));
+        offsets.retain(|off, _| p.text.get(*off..).is_some_and(|tail| tail.starts_with(werdenstekst_doc::para::OBJ)));
         let Some(last) = offsets.keys().max().copied() else { continue };
         // Stop at the last requested byte offset, including when it precedes a long run of
         // ordinary text. Pair markers and objects exactly as Paragraph::objects_with_offsets.
-        let markers = p.text.char_indices().take_while(|(off, _)| *off <= last).filter(|(_, c)| *c == wordcraft_doc::para::OBJ);
+        let markers = p.text.char_indices().take_while(|(off, _)| *off <= last).filter(|(_, c)| *c == werdenstekst_doc::para::OBJ);
         for ((off, _), object) in markers.zip(&p.objects) {
             if let Some(slot) = offsets.get_mut(&off)
                 && matches!(object, InlineObject::Shape { .. } | InlineObject::Group { .. })
@@ -351,7 +351,7 @@ fn warped_boxes(doc: &Document, items: &[Placed]) -> Vec<(u32, Rect, wordcraft_d
             InlineObject::Shape { extra, .. } => out.extend(text_box.zip(warp(extra)).map(|(id, w)| (id, *rect, w))),
             // A group's text boxes, each where the group's turn carries it, as their text is laid out.
             InlineObject::Group { .. } => {
-                let centre = wordcraft_geom::Point::new(rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
+                let centre = werdenstekst_geom::Point::new(rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
                 for ([x, y, w, h], c) in o.group_rects(rect.x, rect.y, rect.w, rect.h) {
                     if let InlineObject::Shape { story: Some(id), extra, float, .. } = c
                         && !float.hidden
@@ -374,7 +374,7 @@ struct WarpedText<'doc, 'opts, 'lines, 'placed, 'authors, 'author_doc> {
     doc: &'doc Document,
     lines: &'lines [&'placed Placed],
     rect: Rect,
-    warp: &'lines wordcraft_doc::wordart::TextWarp,
+    warp: &'lines werdenstekst_doc::wordart::TextWarp,
     opts: &'opts DisplayOptions,
     authors: &'authors Authors<'author_doc>,
     alpha: f32,
@@ -387,7 +387,7 @@ fn warped_text(input: WarpedText<'_, '_, '_, '_, '_, '_>, out: &mut Vec<Draw>) {
         item(doc, it, opts, authors, alpha, &mut raw);
     }
     // The letters: runs with effects as they are, plain runs from their glyphs.
-    let mut arts: Vec<(BezPath, Box<wordcraft_doc::wordart::TextEffects>, Rgb, f32)> = Vec::new();
+    let mut arts: Vec<(BezPath, Box<werdenstekst_doc::wordart::TextEffects>, Rgb, f32)> = Vec::new();
     let mut hidden = Vec::new();
     for d in &raw {
         match d {
@@ -594,7 +594,7 @@ fn item_in(doc: &Document, it: &Placed, opts: &DisplayOptions, authors: &Authors
 #[cfg(test)]
 mod tests_clips {
     use super::*;
-    use wordcraft_doc::Path as DocPath;
+    use werdenstekst_doc::Path as DocPath;
 
     /// A cell whose area is told apart by `x`.
     fn cell(story: StoryRef, table: Vec<u32>, row: usize, cell: usize, clip: bool, x: f32) -> Placed {
@@ -644,9 +644,9 @@ mod tests_clips {
 #[cfg(test)]
 mod tests_warp_lookups {
     use super::*;
-    use wordcraft_doc::para::{OBJ, ShapeKind};
-    use wordcraft_doc::wordart::TextWarp;
-    use wordcraft_doc::{Block, CharProps, Paragraph, Path};
+    use werdenstekst_doc::para::{OBJ, ShapeKind};
+    use werdenstekst_doc::wordart::TextWarp;
+    use werdenstekst_doc::{Block, CharProps, Paragraph, Path};
 
     fn shape(warp: Option<TextWarp>) -> InlineObject {
         InlineObject::Shape {
@@ -660,7 +660,7 @@ mod tests_warp_lookups {
             story: Some(7),
             freeform: None,
             effects: Default::default(),
-            extra: wordcraft_doc::connector::ShapeExtra { warp, ..Default::default() },
+            extra: werdenstekst_doc::connector::ShapeExtra { warp, ..Default::default() },
         }
     }
 
@@ -692,7 +692,7 @@ mod tests_warp_lookups {
         ];
         let mut p = Paragraph::new();
         p.text = format!("é{}λ", OBJ.to_string().repeat(objects.len() + 1));
-        p.runs = vec![wordcraft_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
+        p.runs = vec![werdenstekst_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
         p.objects = objects;
         let mut d = Document::from_text("");
         d.body = vec![Block::Para(p).into()];
@@ -733,16 +733,16 @@ mod tests_warp_lookups {
         let para = |preset| {
             let mut p = Paragraph::new();
             p.text = OBJ.to_string();
-            p.runs = vec![wordcraft_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
+            p.runs = vec![werdenstekst_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
             p.objects = vec![shape(TextWarp::new(preset))];
             p
         };
         let mut d = Document::from_text("");
         d.body = vec![Block::Para(para(presets[0])).into(), Block::Para(para(presets[1])).into()];
-        let mut table = wordcraft_doc::Table::new(1, 1, 100.0);
+        let mut table = werdenstekst_doc::Table::new(1, 1, 100.0);
         table.rows[0].cells[0].blocks = vec![Block::Para(para(presets[2])).into()];
         d.body.push(Block::Table(table).into());
-        let id = d.add_part(wordcraft_doc::PartKind::Header, vec![Block::Para(para(presets[3])).into()]);
+        let id = d.add_part(werdenstekst_doc::PartKind::Header, vec![Block::Para(para(presets[3])).into()]);
         let items = vec![
             placed(StoryRef::Body, Path::top(0), 0, Some(1)),
             placed(StoryRef::Body, Path::top(1), 0, Some(1)),
@@ -767,7 +767,7 @@ mod tests_warp_lookups {
             }
             let mut p = Paragraph::new();
             p.text = OBJ.to_string().repeat(objects.len());
-            p.runs = vec![wordcraft_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
+            p.runs = vec![werdenstekst_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
             p.objects = objects;
             let mut d = Document::from_text("");
             d.body = vec![Block::Para(p).into()];
@@ -787,7 +787,7 @@ mod tests_warp_lookups {
         let make = |suffix: usize| {
             let mut p = Paragraph::new();
             p.text = format!("{OBJ}{}", "x".repeat(suffix));
-            p.runs = vec![wordcraft_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
+            p.runs = vec![werdenstekst_doc::para::Run { len: p.text.len(), props: CharProps::default() }];
             p.objects = vec![shape(TextWarp::new("textArchUp"))];
             let mut d = Document::from_text("");
             d.body = vec![Block::Para(p).into()];

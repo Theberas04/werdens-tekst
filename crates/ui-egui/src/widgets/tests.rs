@@ -8,7 +8,7 @@ use egui::accesskit::Role;
 use egui::{Key, vec2};
 use egui_kittest::kittest::{By, NodeT, Queryable};
 use serde_json::{Value, json};
-use wordcraft_engine::Session;
+use werdenstekst_engine::Session;
 
 use crate::test_harness::fixed_catalog;
 use crate::{Services, WordApp};
@@ -43,7 +43,7 @@ fn current_font(h: &mut egui_kittest::Harness<'static, WordApp>) -> Option<Strin
 fn font_list_sections_skip_their_headings() {
     let catalog = fixed_catalog();
 
-    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), Services::default());
+    let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), Services::default());
     app.ui.language = "en".into();
     app.font_catalog = Some(Arc::clone(&catalog));
     let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| app);
@@ -70,7 +70,7 @@ fn font_list_sections_skip_their_headings() {
     // as the initial document font too, distinct from `first_all`). Opening the list starts the
     // lead past "Recently Used Fonts" on `chosen_recent`; one Arrow-Down must skip the "All Fonts"
     // heading and land on `first_all`, so Enter switches the document font to `first_all`.
-    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), Services::default());
+    let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), Services::default());
     app.ui.language = "en".into();
     app.font_catalog = Some(catalog);
     app.run("format.font", json!({"name": chosen_recent})).unwrap();
@@ -215,18 +215,18 @@ fn drawn_buttons_fade_in_on_hover_and_darken_while_pressed() {
     assert_eq!(fill_after, None, "Save button must clear hover fill after unhovering");
 }
 
-/// #7317 / #8447 / #8778: WordCraft's `font_box` warns with `MissingAdvice::AddFont` for an
+/// #7317 / #8447 / #8778: Werdens Tekst's `font_box` warns with `MissingAdvice::AddFont` for an
 /// uninstalled family, updates the popup list on the same frame as each keystroke, shows the
 /// Recently Used Fonts section again when cleared, places `Add Font…` last, and picking `Add Font…`
 /// runs `font.add` without changing the family.
 #[test]
 fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
     const RECENT: &str = "Source Serif 4";
-    const MISSING: &str = "Wordcraft Missing Face";
+    const MISSING: &str = "WerdensTekst Missing Face";
 
     let files = Arc::new(ScriptedFiles::held());
     let host = Host::builder(crate::APP).files(files.clone()).build();
-    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), Services::default()).with_host(Arc::new(host));
+    let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), Services::default()).with_host(Arc::new(host));
     app.ui.language = "en".into();
     app.font_catalog = Some(fixed_catalog());
     app.ui.font_picker.recent = vec![RECENT.to_string()];
@@ -325,7 +325,7 @@ fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
         }
     }
 
-    // Clearing `"int"` restores the full list with WordCraft's `Add Font…` action row last.
+    // Clearing `"int"` restores the full list with Werdens Tekst's `Add Font…` action row last.
     for _ in 0..3 {
         send(&mut h, erase());
     }
@@ -353,7 +353,7 @@ fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
         }
         scroll_down(&mut h);
     }
-    assert!(h.query_by_role_and_label(Role::TreeItem, "Add Font…").is_some(), "expected WordCraft's Add Font… action row in font_box's cleared list");
+    assert!(h.query_by_role_and_label(Role::TreeItem, "Add Font…").is_some(), "expected Werdens Tekst's Add Font… action row in font_box's cleared list");
     scroll_down(&mut h);
     let rows = visible_rows(&h);
     assert!(rows.len() >= 2, "expected font families above Add Font… in the list, got {rows:?}");
@@ -375,7 +375,7 @@ fn the_typed_list_shows_on_the_frame_of_the_keystroke() {
 #[test]
 fn clicking_the_font_arrow_toggles_dropdown_and_field_click_keeps_it_open() {
     let recent_family = "Source Serif 4".to_string();
-    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), Services::default());
+    let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), Services::default());
     app.ui.language = "en".into();
     app.font_catalog = Some(fixed_catalog());
     app.ui.font_picker.recent = vec![recent_family.clone()];
@@ -424,7 +424,7 @@ fn clicking_the_font_arrow_toggles_dropdown_and_field_click_keeps_it_open() {
 #[test]
 fn a_style_row_sets_the_picked_face_not_the_family() {
     let catalog = fixed_catalog();
-    let mut app = WordApp::new(Session::new(wordcraft_doc::Document::from_text("Sample")), Services::default());
+    let mut app = WordApp::new(Session::new(werdenstekst_doc::Document::from_text("Sample")), Services::default());
     app.ui.language = "en".into();
     app.font_catalog = Some(Arc::clone(&catalog));
     let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| app);

@@ -1,288 +1,288 @@
 {
-  "id": "wordcraft",
-  "name": "WordCraft",
+  "id": "werdenstekst",
+  "name": "Werdens Tekst",
   "upgradeCode": "075497F9-E861-45D0-9C7F-A74F8C34E6BA",
   "sources": [
-    "wordcraft.wxs"
+    "werdenstekst.wxs"
   ],
-  "icon": "assets/app-icon/wordcraft.ico",
+  "icon": "assets/app-icon/werdenstekst.ico",
   "localization": [],
   "extensions": [
     "UI",
     "Util"
   ],
   "payloads": [
-    "wordcraft-cli.exe",
-    "wordcraft.exe"
+    "werdenstekst-cli.exe",
+    "werdenstekst.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\wordcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\werdenstekst.exe",
       "",
-      "[#WordcraftExe]"
+      "[#WerdensTekstExe]"
     ],
     [
       "-1",
       "Software\\RegisteredApplications",
-      "WordCraft",
-      "Software\\WordCraft\\Capabilities"
+      "Werdens Tekst",
+      "Software\\Werdens Tekst\\Capabilities"
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities",
+      "Software\\Werdens Tekst\\Capabilities",
       "ApplicationName",
-      "WordCraft"
+      "Werdens Tekst"
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities",
+      "Software\\Werdens Tekst\\Capabilities",
       "ApplicationDescription",
       "Write and design documents; open and save Word files."
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities",
+      "Software\\Werdens Tekst\\Capabilities",
       "ApplicationIcon",
-      "\"[#WordcraftExe]\",0"
+      "\"[#WerdensTekstExe]\",0"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe",
+      "Software\\Classes\\Applications\\werdenstekst.exe",
       "FriendlyAppName",
-      "WordCraft"
+      "Werdens Tekst"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.Document\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.Document\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.docx\\OpenWithProgids",
-      "WordCraft.Document",
+      "Werdens Tekst.Document",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".docx",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".docx",
-      "WordCraft.Document"
+      "Werdens Tekst.Document"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.DocumentMacroEnabled\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.DocumentMacroEnabled\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.docm\\OpenWithProgids",
-      "WordCraft.DocumentMacroEnabled",
+      "Werdens Tekst.DocumentMacroEnabled",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".docm",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".docm",
-      "WordCraft.DocumentMacroEnabled"
+      "Werdens Tekst.DocumentMacroEnabled"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.Template\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.Template\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.dotx\\OpenWithProgids",
-      "WordCraft.Template",
+      "Werdens Tekst.Template",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".dotx",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".dotx",
-      "WordCraft.Template"
+      "Werdens Tekst.Template"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.TemplateMacroEnabled\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.TemplateMacroEnabled\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.dotm\\OpenWithProgids",
-      "WordCraft.TemplateMacroEnabled",
+      "Werdens Tekst.TemplateMacroEnabled",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".dotm",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".dotm",
-      "WordCraft.TemplateMacroEnabled"
+      "Werdens Tekst.TemplateMacroEnabled"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.LegacyDocument\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.LegacyDocument\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.doc\\OpenWithProgids",
-      "WordCraft.LegacyDocument",
+      "Werdens Tekst.LegacyDocument",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".doc",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".doc",
-      "WordCraft.LegacyDocument"
+      "Werdens Tekst.LegacyDocument"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.LegacyTemplate\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.LegacyTemplate\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.dot\\OpenWithProgids",
-      "WordCraft.LegacyTemplate",
+      "Werdens Tekst.LegacyTemplate",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".dot",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".dot",
-      "WordCraft.LegacyTemplate"
+      "Werdens Tekst.LegacyTemplate"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.RichText\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.RichText\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.rtf\\OpenWithProgids",
-      "WordCraft.RichText",
+      "Werdens Tekst.RichText",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".rtf",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".rtf",
-      "WordCraft.RichText"
+      "Werdens Tekst.RichText"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.OpenDocumentText\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.OpenDocumentText\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.odt\\OpenWithProgids",
-      "WordCraft.OpenDocumentText",
+      "Werdens Tekst.OpenDocumentText",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".odt",
       ""
     ],
     [
       "-1",
-      "Software\\WordCraft\\Capabilities\\FileAssociations",
+      "Software\\Werdens Tekst\\Capabilities\\FileAssociations",
       ".odt",
-      "WordCraft.OpenDocumentText"
+      "Werdens Tekst.OpenDocumentText"
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.Markdown\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.Markdown\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.md\\OpenWithProgids",
-      "WordCraft.Markdown",
+      "Werdens Tekst.Markdown",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".md",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\WordCraft.PlainText\\shell\\open\\command",
+      "Software\\Classes\\Werdens Tekst.PlainText\\shell\\open\\command",
       "",
-      "\"[#WordcraftExe]\" \"%1\""
+      "\"[#WerdensTekstExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.txt\\OpenWithProgids",
-      "WordCraft.PlainText",
+      "Werdens Tekst.PlainText",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\wordcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenstekst.exe\\SupportedTypes",
       ".txt",
       ""
     ]

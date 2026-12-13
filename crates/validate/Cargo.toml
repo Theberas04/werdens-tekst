@@ -1,9 +1,9 @@
 [package]
-name = "wordcraft-validate"
+name = "werdenstekst-validate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Structural integrity validation for WordCraft OOXML (.docx) packages"
+description = "Structural integrity validation for Werdens Tekst OOXML (.docx) packages"
 
 [lints]
 workspace = true

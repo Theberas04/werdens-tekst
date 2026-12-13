@@ -95,7 +95,7 @@ fn empty_run_at_a_token_start_does_not_shadow_its_props() {
             start += r.len;
         }
         // An empty run with different props exactly at "beta"'s start.
-        p.runs.insert(idx, wordcraft_doc::para::Run { len: 0, props: CharProps { bold: Some(true), ..CharProps::default() } });
+        p.runs.insert(idx, werdenstekst_doc::para::Run { len: 0, props: CharProps { bold: Some(true), ..CharProps::default() } });
         s.doc.body[0] = std::sync::Arc::new(Block::Para(p));
     }
     s.run("review.compare", &json!({"text": "alpha delta gamma"})).unwrap();
@@ -358,7 +358,7 @@ fn removed_hyperlink_on_an_unchanged_word_follows_the_revised_side_document_path
 #[test]
 fn a_revised_paragraph_keeps_its_list_in_the_result() {
     let numbered = |s: &mut Session, from: usize, to: usize| {
-        let (a, b) = (Pos::body(from, 0), Pos::body(to, s.doc.para(StoryRef::Body, &wordcraft_doc::Path::top(to)).unwrap().len()));
+        let (a, b) = (Pos::body(from, 0), Pos::body(to, s.doc.para(StoryRef::Body, &werdenstekst_doc::Path::top(to)).unwrap().len()));
         s.run("select.range", &json!({"anchor": a, "focus": b})).unwrap();
         s.run("para.numbering", &json!({})).unwrap();
     };
@@ -371,7 +371,7 @@ fn a_revised_paragraph_keeps_its_list_in_the_result() {
 
     let mut s = Session::new(Document::from_text("Intro\nFirst step\nSecond step"));
     numbered(&mut s, 1, 2);
-    let list = s.doc.para(StoryRef::Body, &wordcraft_doc::Path::top(1)).and_then(|p| p.props.numbering).map(|n| n.num).unwrap();
+    let list = s.doc.para(StoryRef::Body, &werdenstekst_doc::Path::top(1)).and_then(|p| p.props.numbering).map(|n| n.num).unwrap();
     s.run("review.compare", &json!({"path": path.to_string_lossy()})).unwrap();
     let _ = std::fs::remove_file(&path);
 

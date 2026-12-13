@@ -93,8 +93,8 @@ pub fn font_picker<'a>(
 pub(crate) fn picked_face_name(catalog: &Catalog, family: &str, style: &str) -> String {
     let faces = catalog.styles(family);
     match faces.iter().find(|f| f.style.eq_ignore_ascii_case(style)) {
-        Some(face) => face.legacy_family.clone().unwrap_or_else(|| wordcraft_fonts::legacy_family(&face.family, &face.style)),
-        None => wordcraft_fonts::legacy_family(family, style),
+        Some(face) => face.legacy_family.clone().unwrap_or_else(|| werdenstekst_fonts::legacy_family(&face.family, &face.style)),
+        None => werdenstekst_fonts::legacy_family(family, style),
     }
 }
 

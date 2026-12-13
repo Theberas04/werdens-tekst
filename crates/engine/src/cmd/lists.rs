@@ -5,10 +5,10 @@
 
 use serde_json::{Value, json};
 use std::sync::Arc;
-use wordcraft_doc::StoryRef;
-use wordcraft_doc::numbering::{Level, LevelSuffix, ListKind, levels_for};
-use wordcraft_doc::props::{Align, NumRef, Rgb, TextColor};
-use wordcraft_doc::section::NumFormat;
+use werdenstekst_doc::StoryRef;
+use werdenstekst_doc::numbering::{Level, LevelSuffix, ListKind, levels_for};
+use werdenstekst_doc::props::{Align, NumRef, Rgb, TextColor};
+use werdenstekst_doc::section::NumFormat;
 
 use super::sel_result;
 use crate::{CmdError, CmdResult, CommandSpec, Session, p};
@@ -224,7 +224,7 @@ pub fn define_bullet(s: &mut Session, v: &Value) -> CmdResult {
     // A paragraph's level, from its own numbering or its style's (List Bullet 2 numbers its
     // paragraphs at level 2 without any of their own).
     let styles = s.doc.styles.clone();
-    let level_of = |pp: &wordcraft_doc::props::ParaProps| styles.resolve_para(pp).numbering.filter(|n| n.num != 0).map_or(0, |n| n.level);
+    let level_of = |pp: &werdenstekst_doc::props::ParaProps| styles.resolve_para(pp).numbering.filter(|n| n.num != 0).map_or(0, |n| n.level);
     let story = s.sel.focus.story;
     let used: std::collections::BTreeSet<u8> =
         super::selected_paths(s).iter().filter_map(|p| s.doc.para(story, p)).map(|x| level_of(&x.props)).collect();
@@ -443,7 +443,7 @@ fn touch_styles(s: &mut Session, styles: &[String]) -> Result<(), CmdError> {
 }
 
 /// Lay out again every paragraph, in every story, that `f` picks.
-fn touch_where(s: &mut Session, f: &dyn Fn(&wordcraft_doc::Paragraph) -> bool) -> Result<(), CmdError> {
+fn touch_where(s: &mut Session, f: &dyn Fn(&werdenstekst_doc::Paragraph) -> bool) -> Result<(), CmdError> {
     let stories: Vec<StoryRef> = std::iter::once(StoryRef::Body).chain(s.doc.parts.keys().map(|k| StoryRef::Part(*k))).collect();
     for story in stories {
         for path in s.doc.para_paths(story) {
@@ -458,8 +458,8 @@ fn touch_where(s: &mut Session, f: &dyn Fn(&wordcraft_doc::Paragraph) -> bool) -
 #[cfg(test)]
 mod tests {
     use serde_json::json;
-    use wordcraft_doc::Document;
-    use wordcraft_layout::Placed;
+    use werdenstekst_doc::Document;
+    use werdenstekst_layout::Placed;
 
     use crate::Session;
 
@@ -483,7 +483,7 @@ mod tests {
         }
         assert_eq!(s.run("list.get", &json!({})).unwrap()["num"], num, "omitting num still uses the caret");
         assert_eq!(s.run("list.get", &json!({"num": num})).unwrap()["levels"][0]["text"], "Keep %1.");
-        let back = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+        let back = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
         let mut back = Session::new(back);
         assert_eq!(back.run("list.get", &json!({})).unwrap()["levels"][0]["text"], "Keep %1.");
         // Refused edits did not add an undo step before the original definition.
@@ -497,7 +497,7 @@ mod tests {
         let mut s = Session::new(Document::from_text("Keep this list"));
         let num = s.run("list.define", &json!({"levels": [{"text": "Keep %1."}]})).unwrap()["num"].as_u64().unwrap() as u32;
         std::sync::Arc::make_mut(&mut s.doc.numbering).nums.iter_mut().find(|n| n.id == num).unwrap().id = u32::MAX;
-        let p = s.doc.para_mut(wordcraft_doc::StoryRef::Body, &wordcraft_doc::Path::top(0)).unwrap();
+        let p = s.doc.para_mut(werdenstekst_doc::StoryRef::Body, &werdenstekst_doc::Path::top(0)).unwrap();
         p.props.numbering.as_mut().unwrap().num = u32::MAX;
         p.touch();
         s.relayout();
@@ -547,16 +547,16 @@ mod tests {
         let r = s.run("list.define", &json!({"levels": levels, "name": "Spec"})).unwrap();
         let num = r["num"].as_u64().unwrap() as u32;
         // Second and third paragraphs one and two levels down.
-        let paths = s.doc.para_paths(wordcraft_doc::StoryRef::Body);
+        let paths = s.doc.para_paths(werdenstekst_doc::StoryRef::Body);
         for (k, lvl) in [(1usize, 1u8), (2, 2)] {
-            let p = s.doc.para_mut(wordcraft_doc::StoryRef::Body, &paths[k]).unwrap();
-            p.props.numbering = Some(wordcraft_doc::props::NumRef { num, level: lvl });
+            let p = s.doc.para_mut(werdenstekst_doc::StoryRef::Body, &paths[k]).unwrap();
+            p.props.numbering = Some(werdenstekst_doc::props::NumRef { num, level: lvl });
             p.touch();
         }
         s.relayout();
         assert_eq!(labels(&mut s), ["1.", "1.1.", "a)"]);
 
-        let back = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+        let back = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
         let mut b = Session::new(back);
         assert_eq!(labels(&mut b), ["1.", "1.1.", "a)"]);
         let got = b.run("list.get", &json!({"num": num})).unwrap();
@@ -598,7 +598,7 @@ mod tests {
             s.run("text.insert", &json!({"text": t})).unwrap();
             s.run("para.style", &json!({"style": st})).unwrap();
         }
-        s.sel = crate::Selection::caret(wordcraft_doc::Pos::body(0, 0));
+        s.sel = crate::Selection::caret(werdenstekst_doc::Pos::body(0, 0));
         s
     }
 
@@ -613,7 +613,7 @@ mod tests {
         // The number comes from the style, so a heading added later is numbered too.
         let h2 = s.doc.styles.get("Heading2").and_then(|st| st.para.numbering).unwrap();
         assert_eq!(h2.level, 1);
-        let back = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+        let back = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
         assert_eq!(back.styles.get("Heading2").and_then(|st| st.para.numbering).map(|x| x.level), Some(1), "numPr on the style");
         let mut b = Session::new(back);
         assert_eq!(numbered(&mut b), want);
@@ -637,7 +637,7 @@ mod tests {
         let want: Vec<Option<String>> =
             ["๑.", "๒.", "๓.", "๔.", "๕.", "๖.", "๗.", "๘.", "๙.", "๑๐.", "๑๑."].iter().map(|l| Some(l.to_string())).collect();
         assert_eq!(page, want);
-        let back = wordcraft_docx::read(&wordcraft_docx::write(&s.doc).unwrap()).unwrap();
+        let back = werdenstekst_docx::read(&werdenstekst_docx::write(&s.doc).unwrap()).unwrap();
         let mut b = Session::new(back);
         let again: Vec<Option<String>> = numbered(&mut b).into_iter().map(|x| x.0).collect();
         assert_eq!(again, want, "thaiNumbers survives .docx");
@@ -680,7 +680,7 @@ mod tests {
             s.run("para.style", &json!({"style": st})).unwrap();
         }
         let end = paras.get(to).map_or(0, |p| p.0.len());
-        s.sel = crate::Selection { anchor: wordcraft_doc::Pos::body(from, 0), focus: wordcraft_doc::Pos::body(to, end) };
+        s.sel = crate::Selection { anchor: werdenstekst_doc::Pos::body(from, 0), focus: werdenstekst_doc::Pos::body(to, end) };
         s
     }
 
@@ -717,7 +717,7 @@ mod tests {
     #[test]
     fn a_heading_preset_on_a_lone_normal_paragraph_makes_it_heading_1() {
         let mut s = doc(&[("Body", "Normal")], 0, 0);
-        s.sel = crate::Selection::caret(wordcraft_doc::Pos::body(0, 2));
+        s.sel = crate::Selection::caret(werdenstekst_doc::Pos::body(0, 2));
         s.run("list.multilevelPreset", &json!({"preset": "headings"})).unwrap();
         assert_eq!(numbered(&mut s), [n(Some("1"), "Heading1")]);
     }

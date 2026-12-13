@@ -3,9 +3,9 @@
 //! text one left cell margin further in; only the outer table moves out by its margin.
 
 use crate::{Arc, Block, Document, LayoutCache, LayoutOptions, Placed, StoryRef, layout};
-use wordcraft_doc::para::{Anchor, InlineObject, ShapeKind};
-use wordcraft_doc::props::{Border, Borders, TableFloat};
-use wordcraft_doc::{Paragraph, PartKind, Pos, Table, para_block};
+use werdenstekst_doc::para::{Anchor, InlineObject, ShapeKind};
+use werdenstekst_doc::props::{Border, Borders, TableFloat};
+use werdenstekst_doc::{Paragraph, PartKind, Pos, Table, para_block};
 
 const MARGIN: f32 = 10.8;
 
@@ -43,12 +43,12 @@ fn inset(d: &Document) -> f32 {
 fn document(levels: usize) -> Document {
     let mut d = Document::new();
     d.settings.compat_mode = Some(12);
-    let mut blocks = vec![wordcraft_doc::para_block(Paragraph::with_text("Inner", Default::default()))];
+    let mut blocks = vec![werdenstekst_doc::para_block(Paragraph::with_text("Inner", Default::default()))];
     for _ in 0..levels {
         let nested = table(300.0, MARGIN, blocks);
-        blocks = vec![Arc::new(Block::Table(nested)), wordcraft_doc::para_block(Paragraph::with_text("", Default::default()))];
+        blocks = vec![Arc::new(Block::Table(nested)), werdenstekst_doc::para_block(Paragraph::with_text("", Default::default()))];
     }
-    d.body = vec![Arc::new(Block::Table(table(400.0, 0.0, blocks))), wordcraft_doc::para_block(Paragraph::with_text("Body", Default::default()))];
+    d.body = vec![Arc::new(Block::Table(table(400.0, 0.0, blocks))), werdenstekst_doc::para_block(Paragraph::with_text("Body", Default::default()))];
     d
 }
 

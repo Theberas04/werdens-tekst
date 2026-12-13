@@ -225,7 +225,7 @@ fn into_tag_group(doc: &Document, node: StructNode, copy: bool, parts: &mut Part
 
 struct RowContext<'a> {
     doc: &'a Document,
-    table: Option<&'a wordcraft_doc::Table>,
+    table: Option<&'a werdenstekst_doc::Table>,
     index: usize,
     is_header: bool,
     room: u32,
@@ -247,7 +247,7 @@ fn build_row_cells(cx: &RowContext<'_>, r: RowNode, parts: &mut Parts, covered: 
         if let Some(c) = present.next_if(|c| c.index == ci) {
             cell_nodes.push(build_cell_node(cx, ci, Some(dc), c.children, Some(grid_col), parts, covered));
         } else {
-            let is_covered = dc.props.vmerge == wordcraft_doc::props::VMerge::Continue
+            let is_covered = dc.props.vmerge == werdenstekst_doc::props::VMerge::Continue
                 && (grid_col..grid_col.saturating_add(span)).all(|g| covered.get(&g).is_some_and(|&end| cx.index < end));
             if !is_covered {
                 cell_nodes.push(build_cell_node(cx, ci, Some(dc), Vec::new(), Some(grid_col), parts, covered));
@@ -264,13 +264,13 @@ fn build_row_cells(cx: &RowContext<'_>, r: RowNode, parts: &mut Parts, covered: 
 fn build_cell_node(
     cx: &RowContext<'_>,
     ci: usize,
-    doc_cell: Option<&wordcraft_doc::Cell>,
+    doc_cell: Option<&werdenstekst_doc::Cell>,
     children: Vec<StructNode>,
     grid_col: Option<usize>,
     parts: &mut Parts,
     covered: &mut HashMap<usize, usize>,
 ) -> Node {
-    let span = doc_cell.map_or(1, wordcraft_doc::Cell::span);
+    let span = doc_cell.map_or(1, werdenstekst_doc::Cell::span);
     let col_span = doc_cell.and_then(|_| NonZeroU32::new(span as u32)).filter(|n| n.get() > 1);
     let row_span = cx.table.and_then(|dt| cell_row_span(dt, cx.index, ci)).map(|n| n.min(cx.room)).and_then(NonZeroU32::new).filter(|n| n.get() > 1);
     if let (Some(g0), Some(rs)) = (grid_col, row_span) {
@@ -288,19 +288,19 @@ fn build_cell_node(
     Node::Group(TagGroup::with_children(tag, children))
 }
 
-fn cell_row_span(table: &wordcraft_doc::Table, row_idx: usize, cell_idx: usize) -> Option<u32> {
+fn cell_row_span(table: &werdenstekst_doc::Table, row_idx: usize, cell_idx: usize) -> Option<u32> {
     let row = table.rows.get(row_idx)?;
     let cell = row.cells.get(cell_idx)?;
-    if cell.props.vmerge != wordcraft_doc::props::VMerge::Restart {
+    if cell.props.vmerge != werdenstekst_doc::props::VMerge::Restart {
         return None;
     }
-    let grid_col = row.first_grid().saturating_add(row.cells.get(..cell_idx)?.iter().map(wordcraft_doc::Cell::span).sum::<usize>());
+    let grid_col = row.first_grid().saturating_add(row.cells.get(..cell_idx)?.iter().map(werdenstekst_doc::Cell::span).sum::<usize>());
     let mut span = 1u32;
     for next_row in table.rows.get(row_idx.saturating_add(1)..)? {
         let mut g = next_row.first_grid();
         let mut matched = false;
         for nc in &next_row.cells {
-            if g == grid_col && nc.props.vmerge == wordcraft_doc::props::VMerge::Continue {
+            if g == grid_col && nc.props.vmerge == werdenstekst_doc::props::VMerge::Continue {
                 matched = true;
                 break;
             }

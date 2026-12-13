@@ -30,7 +30,7 @@ impl Class {
     }
 }
 
-/// The layering table. Names are package names without the `wordcraft-`
+/// The layering table. Names are package names without the `werdenstekst-`
 /// prefix.
 pub const TABLE: &[(&str, Class)] = &[
     ("geom", Class::Layer(0)),
@@ -50,7 +50,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("ui-egui", Class::Layer(6)),
     ("testkit", Class::Testkit),
     // apps and tooling
-    ("wordcraft", Class::Exempt),
+    ("werdenstekst", Class::Exempt),
     ("cli", Class::Exempt),
     ("web", Class::Exempt),
     ("xtask", Class::Exempt),
@@ -112,7 +112,7 @@ pub const CRAFT_UI_FEATURES: &[&str] = &[
 pub const UI_MIN_LAYER: u8 = 6;
 
 pub fn short_name(pkg: &str) -> &str {
-    pkg.strip_prefix("wordcraft-").unwrap_or(pkg)
+    pkg.strip_prefix("werdenstekst-").unwrap_or(pkg)
 }
 
 pub fn classify(pkg: &str) -> Option<Class> {
@@ -172,7 +172,7 @@ impl std::fmt::Display for Violation {
                 write!(f, "{krate}: standalone crate must not depend on workspace crate {dep}")
             }
             Violation::TestkitAsNormalDep { krate } => {
-                write!(f, "{krate}: wordcraft-testkit may only be a dev-dependency")
+                write!(f, "{krate}: werdenstekst-testkit may only be a dev-dependency")
             }
             Violation::UiBelowL6 { krate, dep, layer } => {
                 write!(f, "{krate} (L{layer}) depends on UI crate `{dep}`; UI toolkits are only allowed in L6+")
@@ -320,42 +320,42 @@ mod tests {
     #[test]
     fn clean_downward_graph_passes() {
         let g = [
-            c("wordcraft-geom", &[("kurbo", Normal, false)]),
-            c("wordcraft-doc", &[("wordcraft-geom", Normal, true)]),
-            c("wordcraft-engine", &[("wordcraft-doc", Normal, true), ("wordcraft-testkit", Dev, true)]),
-            c("wordcraft-ui-egui", &[("wordcraft-engine", Normal, true), ("egui", Normal, false)]),
-            c("wordcraft-cli", &[("wordcraft-ui-egui", Normal, true)]),
+            c("werdenstekst-geom", &[("kurbo", Normal, false)]),
+            c("werdenstekst-doc", &[("werdenstekst-geom", Normal, true)]),
+            c("werdenstekst-engine", &[("werdenstekst-doc", Normal, true), ("werdenstekst-testkit", Dev, true)]),
+            c("werdenstekst-ui-egui", &[("werdenstekst-engine", Normal, true), ("egui", Normal, false)]),
+            c("werdenstekst-cli", &[("werdenstekst-ui-egui", Normal, true)]),
         ];
         assert!(check(&g).is_empty(), "{:?}", check(&g));
     }
 
     #[test]
     fn upward_dependency_flagged() {
-        let v = check(&[c("wordcraft-doc", &[("wordcraft-engine", Normal, true)])]);
+        let v = check(&[c("werdenstekst-doc", &[("werdenstekst-engine", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 1, to: 4, .. }]));
     }
 
     #[test]
     fn sideways_dependency_flagged() {
-        let v = check(&[c("wordcraft-layout", &[("wordcraft-docx", Normal, true)])]);
+        let v = check(&[c("werdenstekst-layout", &[("werdenstekst-docx", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 2, to: 2, .. }]));
     }
 
     #[test]
     fn l0_foundation_chain_allowed_one_way() {
-        assert!(check(&[c("wordcraft-doc", &[("wordcraft-geom", Normal, true)])]).is_empty());
-        let v = check(&[c("wordcraft-geom", &[("wordcraft-doc", Normal, true)])]);
+        assert!(check(&[c("werdenstekst-doc", &[("werdenstekst-geom", Normal, true)])]).is_empty());
+        let v = check(&[c("werdenstekst-geom", &[("werdenstekst-doc", Normal, true)])]);
         assert!(matches!(v[..], [Violation::Upward { from: 0, to: 1, .. }]));
     }
 
     #[test]
     fn self_dev_dependency_ignored() {
-        assert!(check(&[c("wordcraft-doc", &[("wordcraft-doc", Dev, true)])]).is_empty());
+        assert!(check(&[c("werdenstekst-doc", &[("werdenstekst-doc", Dev, true)])]).is_empty());
     }
 
     #[test]
     fn upward_dev_dependency_flagged() {
-        let v = check(&[c("wordcraft-geom", &[("wordcraft-doc", Dev, true)])]);
+        let v = check(&[c("werdenstekst-geom", &[("werdenstekst-doc", Dev, true)])]);
         assert!(matches!(v[..], [Violation::Upward { kind: Dev, .. }]));
     }
 
@@ -365,51 +365,51 @@ mod tests {
             ["egui", "eframe", "winit", "egui_kittest", "rfd", "bevy_ecs", "bevy", "craft-ui", "craft-ui-test-kit", "craft-window", "craft-update"]
         {
             for workspace in [false, true] {
-                let v = check(&[c("wordcraft-engine", &[(dep, Normal, workspace)])]);
+                let v = check(&[c("werdenstekst-engine", &[(dep, Normal, workspace)])]);
                 assert!(matches!(v[..], [Violation::UiBelowL6 { layer: 4, .. }]), "{dep} (workspace={workspace})");
             }
         }
-        assert!(check(&[c("wordcraft-engine", &[("egui_extras_not", Normal, false)])]).is_empty());
-        assert!(!check(&[c("wordcraft-mcp", &[("winit", Normal, false)])]).is_empty());
+        assert!(check(&[c("werdenstekst-engine", &[("egui_extras_not", Normal, false)])]).is_empty());
+        assert!(!check(&[c("werdenstekst-mcp", &[("winit", Normal, false)])]).is_empty());
     }
 
     #[test]
     fn craft_ui_features_below_l6_flagged() {
         for feat in CRAFT_UI_FEATURES {
-            let v = check(&[c_feat("wordcraft-mcp", "craft", &["automation", feat])]);
+            let v = check(&[c_feat("werdenstekst-mcp", "craft", &["automation", feat])]);
             assert!(
                 matches!(&v[..], [Violation::UiBelowL6 { layer: 5, dep, .. }] if dep == &format!("craft[{feat}]")),
                 "expected UiBelowL6 for craft[{feat}], got {v:?}"
             );
         }
-        let v = check(&[c_feat("wordcraft-mcp", "craft", &["ui-app"])]);
+        let v = check(&[c_feat("werdenstekst-mcp", "craft", &["ui-app"])]);
         assert!(matches!(&v[..], [Violation::UiBelowL6 { dep, .. }] if dep == "craft[ui-app]"), "{v:?}");
-        assert!(check(&[c_feat("wordcraft-mcp", "craft", &["automation", "control", "settings"])]).is_empty());
-        assert!(check(&[c_feat("wordcraft-ui-egui", "craft", &["ui", "window"])]).is_empty());
+        assert!(check(&[c_feat("werdenstekst-mcp", "craft", &["automation", "control", "settings"])]).is_empty());
+        assert!(check(&[c_feat("werdenstekst-ui-egui", "craft", &["ui", "window"])]).is_empty());
     }
 
     #[test]
     fn unregistered_crate_is_error() {
-        let v = check(&[c("wordcraft-mystery", &[])]);
-        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "wordcraft-mystery"));
+        let v = check(&[c("werdenstekst-mystery", &[])]);
+        assert!(matches!(&v[..], [Violation::Unregistered { krate }] if krate == "werdenstekst-mystery"));
         let msg = v[0].to_string();
         assert!(msg.contains("register") && msg.contains("docs/architecture.md"), "{msg}");
     }
 
     #[test]
     fn testkit_only_as_dev_dependency() {
-        let v = check(&[c("wordcraft-render", &[("wordcraft-testkit", Normal, true)])]);
+        let v = check(&[c("werdenstekst-render", &[("werdenstekst-testkit", Normal, true)])]);
         assert!(matches!(v[..], [Violation::TestkitAsNormalDep { .. }]));
-        assert!(check(&[c("wordcraft-render", &[("wordcraft-testkit", Dev, true)])]).is_empty());
+        assert!(check(&[c("werdenstekst-render", &[("werdenstekst-testkit", Dev, true)])]).is_empty());
         // testkit itself may use anything up to L5 but not L6 crates.
-        assert!(check(&[c("wordcraft-testkit", &[("wordcraft-engine", Normal, true)])]).is_empty());
-        assert!(!check(&[c("wordcraft-testkit", &[("wordcraft-ui-egui", Normal, true)])]).is_empty());
+        assert!(check(&[c("werdenstekst-testkit", &[("werdenstekst-engine", Normal, true)])]).is_empty());
+        assert!(!check(&[c("werdenstekst-testkit", &[("werdenstekst-ui-egui", Normal, true)])]).is_empty());
     }
 
     #[test]
     fn apps_and_xtask_exempt() {
-        for app in ["wordcraft", "wordcraft-cli", "wordcraft-web", "xtask"] {
-            assert!(check(&[c(app, &[("egui", Normal, false), ("wordcraft-ui-egui", Normal, true)])]).is_empty());
+        for app in ["werdenstekst", "werdenstekst-cli", "werdenstekst-web", "xtask"] {
+            assert!(check(&[c(app, &[("egui", Normal, false), ("werdenstekst-ui-egui", Normal, true)])]).is_empty());
         }
     }
 
@@ -417,17 +417,17 @@ mod tests {
     fn metadata_parsing() {
         let meta: Value = serde_json::from_str(
             r#"{"packages":[
-                {"name":"wordcraft-doc","dependencies":[
-                    {"name":"wordcraft-geom","kind":null,"path":"/x/crates/geom"},
+                {"name":"werdenstekst-doc","dependencies":[
+                    {"name":"werdenstekst-geom","kind":null,"path":"/x/crates/geom"},
                     {"name":"serde","kind":null,"features":["derive"]},
                     {"name":"proptest","kind":"dev"}]},
-                {"name":"wordcraft-geom","dependencies":[]}
+                {"name":"werdenstekst-geom","dependencies":[]}
             ]}"#,
         )
         .unwrap();
         let g = from_metadata(&meta).unwrap();
         assert_eq!(g.len(), 2);
-        let doc = g.iter().find(|c| c.name == "wordcraft-doc").unwrap();
+        let doc = g.iter().find(|c| c.name == "werdenstekst-doc").unwrap();
         assert!(doc.deps[0].workspace && !doc.deps[1].workspace);
         assert_eq!(doc.deps[1].features, vec!["derive"]);
         assert_eq!(doc.deps[2].kind, Dev);
@@ -439,7 +439,7 @@ mod tests {
         let meta: Value = serde_json::from_str(
             r#"{"packages":[
                 {
-                    "name": "wordcraft-mcp",
+                    "name": "werdenstekst-mcp",
                     "dependencies": [
                         {"name": "craft", "kind": null, "features": ["automation"]},
                         {"name": "craft", "rename": "craft_opt", "kind": null, "optional": true, "features": []}
@@ -452,7 +452,7 @@ mod tests {
                     }
                 },
                 {
-                    "name": "wordcraft-engine",
+                    "name": "werdenstekst-engine",
                     "dependencies": [
                         {"name": "craft", "kind": null, "features": []}
                     ],
@@ -461,7 +461,7 @@ mod tests {
                     }
                 },
                 {
-                    "name": "wordcraft-ui-egui",
+                    "name": "werdenstekst-ui-egui",
                     "dependencies": [
                         {"name": "craft", "kind": null, "features": []}
                     ],
@@ -483,7 +483,7 @@ mod tests {
             .collect();
         assert_eq!(
             deps,
-            vec![("wordcraft-mcp", "craft[ui-app]"), ("wordcraft-mcp", "craft[ui]"), ("wordcraft-mcp", "craft[window]")],
+            vec![("werdenstekst-mcp", "craft[ui-app]"), ("werdenstekst-mcp", "craft[ui]"), ("werdenstekst-mcp", "craft[window]")],
             "unexpected violations: {v:?}"
         );
         assert_eq!(v.len(), 3, "non-UI features and L6 crates must not be flagged: {v:?}");

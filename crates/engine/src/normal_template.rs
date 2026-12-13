@@ -1,10 +1,10 @@
 //! The Normal template (#4237, ADR 0002): the saved defaults every new blank document starts
-//! from. It is a WordCraft-written `Normal.dotx` (in the settings folder on the desktop, under
+//! from. It is a Werdens Tekst-written `Normal.dotx` (in the settings folder on the desktop, under
 //! its own `localStorage` key on the web), read with the same docx reader as any document.
 //!
 //! Set As Default re-reads the template, changes only what was set and writes it back whole
 //! ([`NormalStore::save`] replaces it atomically), so two windows lose nothing but the same
-//! property. A missing template means WordCraft's built-in formatting; a damaged or oversized
+//! property. A missing template means Werdens Tekst's built-in formatting; a damaged or oversized
 //! one too, with a status message, never a panic. Text language is never stored: Proofing
 //! Language › Set As Default (`prefs.default_language`) owns it.
 //!
@@ -14,7 +14,7 @@
 
 use std::sync::Arc;
 
-use wordcraft_doc::{Document, StyleSheet};
+use werdenstekst_doc::{Document, StyleSheet};
 
 /// Largest template read or written, in bytes. A template holds styles, lists, a theme and page
 /// setup, not content: a few tens of kilobytes. Anything bigger is not ours.
@@ -25,7 +25,7 @@ pub const FILE_NAME: &str = "Normal.dotx";
 
 /// Custom document property naming the parts the template carries, space-separated
 /// (`styles`, `theme`, `page`).
-pub const PARTS_PROPERTY: &str = "WordCraftNormalParts";
+pub const PARTS_PROPERTY: &str = "Werdens TekstNormalParts";
 
 /// A part of the formatting the template can carry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,7 +50,7 @@ impl Part {
 }
 
 /// Where the template is kept. The front end provides it ([`crate::Session::normal_store`]);
-/// headless sessions (`wordcraft-cli mcp`, `wordcraft-cli run`, tests) have none, so they never
+/// headless sessions (`werdenstekst-cli mcp`, `werdenstekst-cli run`, tests) have none, so they never
 /// change the person's defaults. An agent driving the running app (`--control`, `mcp --connect`)
 /// uses the app's store, like the saved proofing language.
 pub trait NormalStore: Send + Sync {
@@ -137,10 +137,10 @@ pub fn parse(bytes: &[u8]) -> Result<Document, String> {
     if bytes.len() > MAX_TEMPLATE_BYTES {
         return Err(format!("it is larger than {} MB", MAX_TEMPLATE_BYTES >> 20));
     }
-    if wordcraft_docx::is_encrypted(bytes) {
+    if werdenstekst_docx::is_encrypted(bytes) {
         return Err("it is encrypted".into());
     }
-    let mut doc = wordcraft_docx::read(bytes).map_err(|e| e.to_string())?;
+    let mut doc = werdenstekst_docx::read(bytes).map_err(|e| e.to_string())?;
     strip_language(Arc::make_mut(&mut doc.styles));
     Ok(doc)
 }
@@ -165,7 +165,7 @@ pub fn empty() -> Document {
 
 /// Text language isn't part of the template (Proofing Language › Set As Default owns it).
 fn strip_language(sheet: &mut StyleSheet) {
-    let clear = |c: &mut wordcraft_doc::CharProps| {
+    let clear = |c: &mut werdenstekst_doc::CharProps| {
         c.lang = None;
         c.lang_ea = None;
         c.lang_bidi = None;
@@ -235,7 +235,7 @@ pub(crate) fn drop_unused_lists(t: &mut Document) {
 }
 
 /// Theme fonts, colours and name from `from`.
-pub(crate) fn copy_theme(to: &mut wordcraft_doc::Settings, from: &wordcraft_doc::Settings) {
+pub(crate) fn copy_theme(to: &mut werdenstekst_doc::Settings, from: &werdenstekst_doc::Settings) {
     to.major_font = from.major_font.clone();
     to.minor_font = from.minor_font.clone();
     to.theme_colors = from.theme_colors.clone();
@@ -249,7 +249,7 @@ pub(crate) fn copy_page(to: &mut Document, from: &Document) {
     to.settings.even_odd_headers = from.settings.even_odd_headers;
     to.settings.mirror_margins = from.settings.mirror_margins;
     let src = &from.last_section;
-    let set = |sp: &mut wordcraft_doc::SectionProps| page_setup_onto(sp, src);
+    let set = |sp: &mut werdenstekst_doc::SectionProps| page_setup_onto(sp, src);
     let ends: Vec<usize> = to.sections().iter().map(|(end, _)| *end).collect();
     for end in ends {
         set(to.section_mut(end));
@@ -258,7 +258,7 @@ pub(crate) fn copy_page(to: &mut Document, from: &Document) {
 }
 
 /// The page setup fields Page Setup › Set As Default saves, from `src` onto `sp`.
-pub(crate) fn page_setup_onto(sp: &mut wordcraft_doc::SectionProps, src: &wordcraft_doc::SectionProps) {
+pub(crate) fn page_setup_onto(sp: &mut werdenstekst_doc::SectionProps, src: &werdenstekst_doc::SectionProps) {
     sp.page_w = src.page_w;
     sp.page_h = src.page_h;
     sp.landscape = src.landscape;

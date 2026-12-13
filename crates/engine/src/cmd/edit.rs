@@ -1,8 +1,8 @@
 //! Undo, clipboard, find & replace, Go To, Format Painter.
 
 use serde_json::{Value, json};
-use wordcraft_doc::edit::Fragment;
-use wordcraft_doc::{Path, Pos, StoryRef};
+use werdenstekst_doc::edit::Fragment;
+use werdenstekst_doc::{Path, Pos, StoryRef};
 
 use super::{delete_selection, find_pattern, pos_json, sel_result};
 use crate::{CmdError, CmdResult, CommandSpec, Selection, Session, p};
@@ -231,8 +231,8 @@ pub(crate) fn copy_result(s: &mut Session, f: Fragment, text: String) -> CmdResu
     if d.media.is_empty() {
         d.media = s.doc.media.clone();
     }
-    let html = wordcraft_formats::html::export_fragment(&d).map_err(|e| CmdError::Failed(format!("the copy cannot be exported as HTML: {e}")))?;
-    let rtf = wordcraft_formats::rtf::export(&d).map_err(|e| CmdError::Failed(format!("the copy cannot be exported as RTF: {e}")))?;
+    let html = werdenstekst_formats::html::export_fragment(&d).map_err(|e| CmdError::Failed(format!("the copy cannot be exported as HTML: {e}")))?;
+    let rtf = werdenstekst_formats::rtf::export(&d).map_err(|e| CmdError::Failed(format!("the copy cannot be exported as RTF: {e}")))?;
     let mut r = json!({"text": text});
     for (k, v) in [("html", &html), ("rtf", &rtf)] {
         if !v.is_empty() {
@@ -244,7 +244,7 @@ pub(crate) fn copy_result(s: &mut Session, f: Fragment, text: String) -> CmdResu
     // before anything else when it pastes; a copy with text around the equation doesn't offer
     // them, so pasting it keeps the text.
     if let Some((linear, display)) = f.sole_equation() {
-        r["mathml"] = json!(wordcraft_formats::mathml::linear_to_mathml(linear, display));
+        r["mathml"] = json!(werdenstekst_formats::mathml::linear_to_mathml(linear, display));
     }
     // The copy is on the clipboard now: its text, its fragment and its HTML and RTF flavours,
     // all at once.
@@ -372,7 +372,7 @@ pub struct ClipItem {
 impl ClipItem {
     /// One line of the item's text for a list: whitespace runs become one space, objects drop out.
     pub fn preview(&self) -> String {
-        let words = self.text.split(|c: char| c.is_whitespace() || c == wordcraft_doc::para::OBJ).filter(|w| !w.is_empty());
+        let words = self.text.split(|c: char| c.is_whitespace() || c == werdenstekst_doc::para::OBJ).filter(|w| !w.is_empty());
         let mut out = String::new();
         let mut n = 0;
         for w in words {
@@ -441,7 +441,7 @@ impl ClipHistory {
                         "index": i,
                         "preview": it.preview(),
                         "chars": it.text.chars().count(),
-                        "objects": it.text.matches(wordcraft_doc::para::OBJ).count(),
+                        "objects": it.text.matches(werdenstekst_doc::para::OBJ).count(),
                     })
                 })
                 .collect(),
@@ -936,7 +936,7 @@ fn goto(s: &mut Session, v: &Value) -> CmdResult {
         let idx = crate::p::page_index(pg).min(l.pages.len().saturating_sub(1));
         let target = l.pages.get(idx).and_then(|page| {
             page.items.iter().find_map(|it| match it {
-                wordcraft_layout::Placed::Lines { story, path, para, l0, .. } if *story == StoryRef::Body => {
+                werdenstekst_layout::Placed::Lines { story, path, para, l0, .. } if *story == StoryRef::Body => {
                     para.lines.get(*l0).map(|ln| Pos { story: *story, path: path.clone(), off: ln.start })
                 }
                 _ => None,
@@ -979,7 +979,7 @@ fn paragraph_format_selection(s: &Session) -> bool {
 }
 
 /// The character formatting and any paragraph formatting at the start of the selection.
-fn picked_format(s: &Session) -> (wordcraft_doc::props::CharProps, Option<wordcraft_doc::props::ParaProps>) {
+fn picked_format(s: &Session) -> (werdenstekst_doc::props::CharProps, Option<werdenstekst_doc::props::ParaProps>) {
     let f = s.sel.ordered().0;
     // A symbol's own font isn't formatting to paint onto text.
     // Formatting only: not the source's hyperlink or revision marks (#5616).

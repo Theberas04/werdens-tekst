@@ -30,9 +30,9 @@ pub(crate) use commands::works_without_document;
 #[cfg(test)]
 pub(crate) use control::bind_agent_roots;
 
-/// WordCraft's own sizes over the size set. The display role is the File pages' titles (Info, Open, Print,
+/// Werdens Tekst's own sizes over the size set. The display role is the File pages' titles (Info, Open, Print,
 /// Options…), production's 26 pt semibold over its 15 pt section headings; the suite's display size (38 pt) is a
-/// start screen's brand title, which WordCraft does not show.
+/// start screen's brand title, which Werdens Tekst does not show.
 static APP_SIZES: std::sync::LazyLock<std::sync::Arc<craft::theme::AppSizes>> = std::sync::LazyLock::new(|| {
     use craft::theme::SizeValue;
     let all = [("typography.display.size", 26.0), ("typography.display.line_height", 32.0)]
@@ -50,7 +50,7 @@ impl WordApp {
         crate::icons::register();
         // Numeral › System follows the system locale, found here rather than in layout.
         if let Some(tag) = sys_locale::get_locale() {
-            wordcraft_engine::set_system_locale(&tag);
+            werdenstekst_engine::set_system_locale(&tag);
         }
         // What the window shows starts as a new window's.
         let window_ui::WindowUi {
@@ -146,7 +146,7 @@ impl WordApp {
             saves_in_flight: Vec::new(),
             file_panel_queue: None,
             fallback_chooser: false,
-            font_generation: wordcraft_fonts::FontDb::global().generation(),
+            font_generation: werdenstekst_fonts::FontDb::global().generation(),
             #[cfg(test)]
             font_catalog: None,
             recovery_seen: false,
@@ -208,7 +208,7 @@ impl WordApp {
     }
 
     /// This frame's root values: the wheel speed, the Alt-code pages, the interface mode,
-    /// motion, scale, direction and the component set (WordCraft takes the productivity set). Built from the saved settings every frame, so a change
+    /// motion, scale, direction and the component set (Werdens Tekst takes the productivity set). Built from the saved settings every frame, so a change
     /// applies at once.
     pub fn root_env(&self) -> RootEnv {
         let lang = i18n::Lang::from_pref(&self.ui.language);
@@ -217,7 +217,7 @@ impl WordApp {
         #[cfg(windows)]
         let (ansi, oem) = craft::codepage::windows_code_pages(locale.as_deref());
         #[cfg(not(windows))]
-        let (ansi, oem) = (1252, wordcraft_engine::cmd::text::oem_code_page(locale.as_deref()));
+        let (ansi, oem) = (1252, werdenstekst_engine::cmd::text::oem_code_page(locale.as_deref()));
         let line = self.ui.scroll_speed.wheel_factor();
         #[cfg(not(target_arch = "wasm32"))]
         let point = self.ui.touchpad_scroll_speed.touchpad_factor();
@@ -276,7 +276,7 @@ impl WordApp {
             // The commands the last pass's keys fired act for whoever pressed them: an agent's
             // run inside its folders, as that pass did.
             let roots = self.pass_roots.take();
-            wordcraft_engine::file_access::confine(roots.as_ref(), || self.run_fired(&ctx, &out));
+            werdenstekst_engine::file_access::confine(roots.as_ref(), || self.run_fired(&ctx, &out));
             self.canvas.take_focus_after_pass(&ctx);
             self.native_scale = theme::usable_scale(ctx.native_pixels_per_point().unwrap_or(1.0));
             if let Some(native) = ctx.native_pixels_per_point()
@@ -347,7 +347,7 @@ impl WordApp {
     pub fn logic(&mut self, ctx: &egui::Context) {
         let roots = self.frame_roots(ctx);
         self.pass_roots = roots.clone();
-        wordcraft_engine::file_access::confine(roots.as_ref(), || self.frame_logic(ctx));
+        werdenstekst_engine::file_access::confine(roots.as_ref(), || self.frame_logic(ctx));
     }
 
     /// [`WordApp::logic`] inside the frame's roots, if any.
@@ -361,9 +361,9 @@ impl WordApp {
         crate::language_packs::tick(self);
         // PDFs and prints show a page reference or a REF to a missing bookmark in the
         // interface's language, as Word prints them in its own.
-        wordcraft_engine::set_bookmark_error(i18n::tr(lang, "Error! Bookmark not defined."));
-        wordcraft_engine::set_reference_error(i18n::tr(lang, "Error! Reference source not found."));
-        // New documents are written in the interface's language when WordCraft can proof it
+        werdenstekst_engine::set_bookmark_error(i18n::tr(lang, "Error! Bookmark not defined."));
+        werdenstekst_engine::set_reference_error(i18n::tr(lang, "Error! Reference source not found."));
+        // New documents are written in the interface's language when Werdens Tekst can proof it
         // (a Polish interface: Polish spelling, grammar and hyphenation from the first word).
         // An English interface writes the region's English (English (UK) on a British system,
         // #1045), a Spanish one the region's Spanish (Spanish (Uruguay) on a Uruguayan system,
@@ -453,7 +453,7 @@ impl WordApp {
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         let roots = self.frame_roots(ui.ctx()).or_else(|| self.pass_roots.clone());
         self.pass_roots = roots.clone();
-        wordcraft_engine::file_access::confine(roots.as_ref(), || self.frame_ui(ui));
+        werdenstekst_engine::file_access::confine(roots.as_ref(), || self.frame_ui(ui));
     }
 
     /// [`WordApp::ui`] inside the frame's roots, if any.

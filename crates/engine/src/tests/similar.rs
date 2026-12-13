@@ -1,7 +1,7 @@
 use super::{run, text};
 use crate::{Selection, Session};
 use serde_json::json;
-use wordcraft_doc::{Document, Pos, StoryRef};
+use werdenstekst_doc::{Document, Pos, StoryRef};
 
 fn fixture() -> Session {
     let mut s = Session::new(Document::from_text("alpha beta gamma delta"));
@@ -76,8 +76,8 @@ fn select_similar_ranges_keep_unicode_bytes_paragraph_order_and_story() {
         ])
     );
     assert_eq!(s.sel, Selection { anchor: Pos::body(0, 0), focus: Pos::body(0, 4) });
-    let header = s.doc.add_part(wordcraft_doc::PartKind::Header, Document::from_text("Header only").body);
-    run(&mut s, "caret.set", json!({"pos": Pos { story: StoryRef::Part(header), path: wordcraft_doc::Path::top(0), off: 0 }}));
+    let header = s.doc.add_part(werdenstekst_doc::PartKind::Header, Document::from_text("Header only").body);
+    run(&mut s, "caret.set", json!({"pos": Pos { story: StoryRef::Part(header), path: werdenstekst_doc::Path::top(0), off: 0 }}));
     let r = run(&mut s, "select.similar", json!({}));
     assert_eq!(r["runs"], 1);
     assert_eq!(r["ranges"][0]["anchor"]["story"], serde_json::to_value(StoryRef::Part(header)).unwrap());
@@ -111,7 +111,7 @@ fn select_similar_replaces_column_state_even_when_the_first_range_has_the_same_c
     run(&mut s, "select.column", json!({"anchor": Pos::body(0, 6), "focus": Pos::body(0, 10)}));
     s.column.as_mut().unwrap().segments = vec![(Pos::body(0, 6), Pos::body(0, 10)), (Pos::body(0, 17), Pos::body(0, 22))];
     s.column_mode = true;
-    s.pending = Some(wordcraft_doc::props::CharProps { italic: Some(true), ..Default::default() });
+    s.pending = Some(werdenstekst_doc::props::CharProps { italic: Some(true), ..Default::default() });
     run(&mut s, "select.similar", json!({}));
     assert!(s.column.is_none());
     assert!(!s.column_mode);
@@ -123,10 +123,10 @@ fn select_similar_replaces_column_state_even_when_the_first_range_has_the_same_c
 #[test]
 fn select_similar_returns_body_and_table_matches_in_story_order() {
     let mut doc = Document::from_text("body");
-    let mut table = wordcraft_doc::Table::new(1, 1, 200.0);
-    table.rows[0].cells[0] = wordcraft_doc::Cell::with_text("cell");
-    doc.body.push(std::sync::Arc::new(wordcraft_doc::Block::Table(table)));
-    let cell = Pos { story: StoryRef::Body, path: wordcraft_doc::Path(vec![1, 0, 0, 0]), off: 1 };
+    let mut table = werdenstekst_doc::Table::new(1, 1, 200.0);
+    table.rows[0].cells[0] = werdenstekst_doc::Cell::with_text("cell");
+    doc.body.push(std::sync::Arc::new(werdenstekst_doc::Block::Table(table)));
+    let cell = Pos { story: StoryRef::Body, path: werdenstekst_doc::Path(vec![1, 0, 0, 0]), off: 1 };
     let mut s = Session::new(doc);
     s.sel = Selection::caret(cell.clone());
     let r = run(&mut s, "select.similar", json!({}));
